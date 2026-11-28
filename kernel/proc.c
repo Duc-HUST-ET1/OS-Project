@@ -222,6 +222,9 @@ kthread_exit(uint64 retval)
       break;
     }
   }
+  // Joiners may be any thread in the group, not only the creator recorded in
+  // p->parent. Wake waiters sleeping on this exact target TID's proc slot.
+  wakeup(p);
   wakeup(p->parent);
   if (leader && leader != p)
     wakeup(leader);
@@ -240,6 +243,7 @@ int
 kthread_join(int tid, uint64 retval_addr)
 {
   struct proc *np;
+  struct proc *target = 0;
   struct proc *p = myproc();
   uint64 retval;
   int found;
@@ -256,6 +260,7 @@ kthread_join(int tid, uint64 retval_addr)
       if (np->pid == tid && np->tgid == p->tgid && np->is_thread &&
           np != p) {
         found = 1;
+        target = np;
         if (np->state == ZOMBIE) {
           retval = np->xstate64;
           if (retval_addr != 0 &&
@@ -279,7 +284,9 @@ kthread_join(int tid, uint64 retval_addr)
       return -1;
     }
 
-    sleep_prepare(p);
+    // Sleep on the target slot so thread_exit wakes every joiner for this TID,
+    // including a joiner different from the thread creator.
+    sleep_prepare(target);
     release(&wait_lock);
     sleep();
     acquire(&wait_lock);

@@ -159,6 +159,7 @@ UPROGS=\
 	$U/_leaktest\
 	$U/_lifecyclecheck\
 	$U/_killrace\
+	$U/_joinkillwait\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
