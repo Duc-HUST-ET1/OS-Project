@@ -38,6 +38,7 @@ kexec(char *path, char **argv)
   pagetable_t pagetable = 0, oldpagetable;
   struct proc *p = myproc();
   struct addrspace *old_as = p->as;
+  struct addrspace *new_as = 0;
   int exec_reserved = 0;
   int op_active = 0;
 
@@ -161,16 +162,23 @@ kexec(char *path, char **argv)
       last = s + 1;
   safestrcpy(p->name, last, sizeof(p->name));
 
-  // Commit to the user image.
- // Commit to the user image via a fresh shared address-space descriptor.
-  struct addrspace *new_as = as_alloc();
+  // Commit to the user image via a fresh shared address-space descriptor.
+  new_as = as_alloc();
   if (new_as == 0)
     goto bad;
   new_as->pagetable = pagetable;
   new_as->sz = sz;
 
   acquire(&old_as->group_lock);
+  // A process-wide kill/exit may have closed the group after exec reserved
+  // the address space but before this image commit. Do not let that stale
+  // reservation replace the image after group shutdown has begun.
+  if (p->as != old_as || !old_as->execing || old_as->exiting) {
+    release(&old_as->group_lock);
+    goto bad;
+  }
   as_replace_on_exec(p, new_as);
+  new_as = 0; // Ownership transferred to p by as_replace_on_exec().
   release(&old_as->group_lock);
   exec_reserved = 0;
   p->trapframe->epc = elf.entry; // initial program counter = ulib.c:start()
@@ -180,6 +188,21 @@ kexec(char *path, char **argv)
   return argc; // this ends up in a0, the first argument to main(argc, argv)
 
 bad:
+  if (new_as) {
+    // This descriptor was allocated for the uncommitted image only. Release
+    // it before freeing pagetable so as_alloc cannot observe a stale pointer.
+    acquire(&new_as->group_lock);
+    acquire(&new_as->lock);
+    new_as->pagetable = 0;
+    new_as->sz = 0;
+    new_as->refcount = 0;
+    new_as->tf_used_bitmap = 0;
+    new_as->execing = 0;
+    new_as->exiting = 0;
+    new_as->valid = 0;
+    release(&new_as->lock);
+    release(&new_as->group_lock);
+  }
   if (pagetable)
     proc_freepagetable(pagetable, sz, THREAD_TRAPFRAME(0));
   if (ip) {

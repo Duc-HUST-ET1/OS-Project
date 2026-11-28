@@ -3,10 +3,13 @@
 #include "user/user.h"
 #include "user/thread.h"
 
-#define KILLRACE_ROUNDS 500
+#define DEFAULT_KILLRACE_ROUNDS 500
+#define MAX_KILLRACE_ROUNDS 2000
 
 static int target_pid;
 static int stop_killer;
+static int kill_successes;
+static int kill_rejections;
 
 static void *
 probe_worker(void *arg)
@@ -19,8 +22,12 @@ killer_worker(void *arg)
 {
   while (!__atomic_load_n(&stop_killer, __ATOMIC_ACQUIRE)) {
     int pid = __atomic_load_n(&target_pid, __ATOMIC_RELAXED);
-    if (pid > 0)
-      kill(pid);
+    if (pid > 0) {
+      if (kill(pid) == 0)
+        __atomic_add_fetch(&kill_successes, 1, __ATOMIC_RELAXED);
+      else
+        __atomic_add_fetch(&kill_rejections, 1, __ATOMIC_RELAXED);
+    }
     else
       pause(0);
   }
@@ -30,13 +37,22 @@ killer_worker(void *arg)
 int
 main(int argc, char *argv[])
 {
+  int rounds = DEFAULT_KILLRACE_ROUNDS;
+  if (argc > 1) {
+    rounds = atoi(argv[1]);
+    if (rounds < 1 || rounds > MAX_KILLRACE_ROUNDS) {
+      printf("killrace: rounds must be 1..%d\n", MAX_KILLRACE_ROUNDS);
+      exit(1);
+    }
+  }
+  int start_tick = uptime();
   int tid = thread_create(killer_worker, 0);
   if (tid < 0) {
     printf("killrace: FAIL create killer thread\n");
     exit(1);
   }
 
-  for (int i = 0; i < KILLRACE_ROUNDS; i++) {
+  for (int i = 0; i < rounds; i++) {
     int victim = fork();
     if (victim < 0) {
       printf("killrace: FAIL fork victim at round %d\n", i);
@@ -92,9 +108,14 @@ main(int argc, char *argv[])
     exit(1);
   }
 
+  int elapsed = uptime() - start_tick;
+
   printf("killrace: PASS %d concurrent kill/reap and addrspace-reuse rounds\n",
-         KILLRACE_ROUNDS);
+         rounds);
   printf("killrace: PASS clone/join in every reused child address space\n");
+  printf("killrace: METRICS rounds=%d kill_ok=%d kill_rejected=%d elapsed_ticks=%d\n",
+         rounds, __atomic_load_n(&kill_successes, __ATOMIC_RELAXED),
+         __atomic_load_n(&kill_rejections, __ATOMIC_RELAXED), elapsed);
   printf("killrace: SUMMARY PASS (2 stress checks)\n");
   exit(0);
 }
