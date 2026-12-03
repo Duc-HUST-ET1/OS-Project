@@ -73,6 +73,8 @@ uint run_benchmark(int num_workers, long long *out_sum) {
 int
 main(int argc, char *argv[])
 {
+  (void)argc;
+  (void)argv;
   printf("============================================================\n");
   printf("  PARALLEL SUM BENCHMARK SUITE - PROJECT 26105\n");
   printf("  Sinh vien thuc hien: Do Phuong Diep - MSSV: 20233315\n");
