@@ -13,6 +13,7 @@ void* worker_func(void *arg) {
 }
 
 void* counter_worker(void *arg) {
+  (void)arg;
   for (int i = 0; i < 10000; i++) {
     mutex_lock(&lock);
     shared_counter++;
@@ -22,10 +23,13 @@ void* counter_worker(void *arg) {
 }
 
 void* dummy_worker(void *arg) {
+  (void)arg;
   return 0;
 }
 
 int main(int argc, char *argv[]) {
+  (void)argc;
+  (void)argv;
   printf("=== BAT DAU KIEM THU USER THREAD & MUTEX ===\n");
   printf("Sinh vien thuc hien: Do Phuong Diep - MSSV: 20233315\n\n");
 
