@@ -5,6 +5,7 @@
 
 #define JOIN_RESULT 0x76543210abcdef98UL
 #define CHILD_LIFETIME 100
+#define CONCURRENT_ROUNDS 10
 
 static int wait_ready;
 static int join_ready;
@@ -62,60 +63,70 @@ killer_worker(void *arg)
 static void *
 concurrent_join_kill_wait(void *arg)
 {
-  int child = fork();
-  if (child < 0)
-    return (void *)-1;
-  if (child == 0) {
-    if (thread_create(child_worker, 0) < 0)
-      exit(41);
-    for (int i = 0; i < CHILD_LIFETIME; i++)
-      pause(1);
-    exit(42); // Failsafe: the test must not hang if kill fails.
+  for (int round = 0; round < CONCURRENT_ROUNDS; round++) {
+    __atomic_store_n(&wait_ready, 0, __ATOMIC_RELAXED);
+    __atomic_store_n(&join_ready, 0, __ATOMIC_RELAXED);
+    __atomic_store_n(&release_join_target, 0, __ATOMIC_RELAXED);
+    __atomic_store_n(&join_check, 0, __ATOMIC_RELAXED);
+    __atomic_store_n(&kill_check, 0, __ATOMIC_RELAXED);
+
+    int child = fork();
+    if (child < 0)
+      return (void *)-1;
+    if (child == 0) {
+      if (thread_create(child_worker, 0) < 0)
+        exit(41);
+      for (int i = 0; i < CHILD_LIFETIME; i++)
+        pause(1);
+      exit(42); // Failsafe: the test must not hang if kill fails.
+    }
+
+    int target_tid = thread_create(join_target, 0);
+    if (target_tid < 0) {
+      kill(child);
+      wait(0);
+      return (void *)-1;
+    }
+
+    int joiner_tid = thread_create(joiner_worker, (void *)(uint64)target_tid);
+    if (joiner_tid < 0) {
+      __atomic_store_n(&release_join_target, 1, __ATOMIC_RELEASE);
+      thread_join(target_tid, 0);
+      kill(child);
+      wait(0);
+      return (void *)-1;
+    }
+
+    int killer_tid = thread_create(killer_worker, (void *)(uint64)child);
+    if (killer_tid < 0) {
+      __atomic_store_n(&release_join_target, 1, __ATOMIC_RELEASE);
+      thread_join(joiner_tid, 0);
+      kill(child);
+      wait(0);
+      return (void *)-1;
+    }
+
+    __atomic_store_n(&wait_ready, 1, __ATOMIC_RELEASE);
+    int status = 0;
+    int waited = wait(&status);
+
+    void *joiner_result = 0;
+    void *killer_result = 0;
+    int joiner_reaped = thread_join(joiner_tid, &joiner_result);
+    int killer_reaped = thread_join(killer_tid, &killer_result);
+
+    if (waited != child || status != -1 ||
+        !__atomic_load_n(&join_check, __ATOMIC_ACQUIRE) ||
+        !__atomic_load_n(&kill_check, __ATOMIC_ACQUIRE) ||
+        joiner_reaped != joiner_tid || killer_reaped != killer_tid ||
+        joiner_result != (void *)1 || killer_result != (void *)1)
+      return (void *)-1;
   }
 
-  int target_tid = thread_create(join_target, 0);
-  if (target_tid < 0) {
-    kill(child);
-    wait(0);
-    return (void *)-1;
-  }
-
-  int joiner_tid = thread_create(joiner_worker, (void *)(uint64)target_tid);
-  if (joiner_tid < 0) {
-    __atomic_store_n(&release_join_target, 1, __ATOMIC_RELEASE);
-    thread_join(target_tid, 0);
-    kill(child);
-    wait(0);
-    return (void *)-1;
-  }
-
-  int killer_tid = thread_create(killer_worker, (void *)(uint64)child);
-  if (killer_tid < 0) {
-    __atomic_store_n(&release_join_target, 1, __ATOMIC_RELEASE);
-    thread_join(joiner_tid, 0);
-    kill(child);
-    wait(0);
-    return (void *)-1;
-  }
-
-  __atomic_store_n(&wait_ready, 1, __ATOMIC_RELEASE);
-  int status = 0;
-  int waited = wait(&status);
-
-  void *joiner_result = 0;
-  void *killer_result = 0;
-  int joiner_reaped = thread_join(joiner_tid, &joiner_result);
-  int killer_reaped = thread_join(killer_tid, &killer_result);
-
-  if (waited != child || status != -1 ||
-      !__atomic_load_n(&join_check, __ATOMIC_ACQUIRE) ||
-      !__atomic_load_n(&kill_check, __ATOMIC_ACQUIRE) ||
-      joiner_reaped != joiner_tid || killer_reaped != killer_tid ||
-      joiner_result != (void *)1 || killer_result != (void *)1)
-    return (void *)-1;
-
-  printf("joinkillwait: PASS wait reaped child while concurrent join reaped exact TID\n");
-  printf("joinkillwait: PASS kill stopped child process group including its worker\n");
+  printf("joinkillwait: PASS %d concurrent join/kill/wait rounds\n",
+         CONCURRENT_ROUNDS);
+  printf("joinkillwait: PASS wait reaped child while join reaped its exact TID and 64-bit retval\n");
+  printf("joinkillwait: PASS kill stopped each child process group including its worker\n");
   return (void *)1;
 }
 
