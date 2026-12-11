@@ -1,0 +1,2241 @@
+{
+  "task": "CI crash-workload readiness barrier after READY timeout",
+  "owner": "Trần Anh Đức — Member B — 20233337",
+  "started_at": "2026-12-11T17:52:41+07:00",
+  "runtime": {
+    "python": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+    "platform": "Linux-7.2.5-x86_64-with-glibc2.35",
+    "qemu_path": "/usr/local/bin/qemu-system-riscv64",
+    "qemu": "QEMU emulator version 7.2.22\nCopyright (c) 2003-2022 Fabrice Bellard and the QEMU Project developers",
+    "make": "GNU Make 4.3",
+    "compiler": "riscv64-unknown-elf-gcc () 10.2.0"
+  },
+  "source_start": {
+    "head": "e5549a1990edf5e8fbefd90ed0999daf93e96e57",
+    "source_sha256": "bbd12b20fec9f6f5e9494e0b8f6e95591be04384f05bb6ccb7b5d2d381ddfb73",
+    "files": {
+      "Makefile": "fc2c3adfb0f85c9123c9ddef31057700a98a2c9fe952f595de2ad4c90f0d9ebc",
+      "README": "62e7b5718d95ed57222e818e0a4a44cb827b822c89d6da0d682f541222e7b0a1",
+      "evaluate/ci-crash-ready-barrier-evaluation.py": "5dc27681732ad3bf38557696adf366e48f541cbe456d22559cac6edff18db72c",
+      "kernel/addrspace.c": "a3562d708fc85f5d9df69cd38745fb430b0d033f05107901ba3dcf013cdfccdc",
+      "kernel/addrspace.h": "30ead6f8c78944163f7b082b1dc3207f36b53f5a98543f3772a088fb26c9893d",
+      "kernel/bio.c": "5a0dcfd6266635ba55eaa32611d9e274e3f752402ec0964661bef7a954bd8108",
+      "kernel/buf.h": "00b344a48220ddeaff96b60730ace733c811ea9b33ee1ead76790716c3847614",
+      "kernel/console.c": "d3088059d9591e367b7b15706590e472fe38cc505b22d7d8cf03b8da5de5d699",
+      "kernel/defs.h": "4c97c471e3bcd3277d6ba181e0b7992390c6f9a9b54deedd2aeef6f55c9da4e0",
+      "kernel/elf.h": "f51c9ad3bed12d4047e5b6aa62086685ad1fa8c1ac0709076f6390eda6306ac5",
+      "kernel/entry.S": "bc064b802759060414c3ce9ae94cd8b609d6a7adf42e8bf857899de81da10b2f",
+      "kernel/exec.c": "d771fb78521add5439ca24c57c14514f4ee40a15783adc6a016b66ffee259aa3",
+      "kernel/fcntl.h": "c8c2a7fa8a9c432be55dcd4bd6db9429c88c3a95cec6f79a576968b36048e166",
+      "kernel/file.c": "b31fe01b67f97c8e00c36150cf16ec0ea7d27d2f324b6066d0f62eeddff4a4ac",
+      "kernel/file.h": "8b1d433b0deca07fab07bb9eb4e750d0b7c869b33f3b448447dbfca5f2814826",
+      "kernel/fs.c": "eb2cab16ab4eac8059e022e5c009c14d12fc35b720dd63e147270a1dbc50eed6",
+      "kernel/fs.h": "08118f92377d555b5352579518c26ad5093188c6f88257be70d1f122691545a3",
+      "kernel/kalloc.c": "44ce583860f46573f16a857ad6c3c41b53054e8e7174ca1532314d8cb02d7d76",
+      "kernel/kernel.ld": "5bfb4cc2da14087b472181653b7e0de6639c34222d78f2c1f1f84aa68c7304a8",
+      "kernel/kernelvec.S": "a88f4ea371d9416e9a371ee15a74d5f24b7b2712ac1a1d92ef42015eb2224d3f",
+      "kernel/log.c": "62c1a96498b2e345f24ddf13bc81b7bdee89f845d6d8d553f07dbb43ff498f71",
+      "kernel/main.c": "4ace3e1c7829a8b6e516e6636872b4821a2deda869210806a939d23d60c46df5",
+      "kernel/memlayout.h": "2552eca1eca9108fcd9fa74170c8979974b6e3aad5aea1b2c3450dc634a48970",
+      "kernel/param.h": "2e231d4c792da80c39668de92d56c28e9d24fd1bdc190435f7ce4025d24bbb59",
+      "kernel/pipe.c": "c38b2e8b0530d1382d9dc3a957954ab3cf6ae3bb8fd232362d0f908da96ec5bb",
+      "kernel/plic.c": "125fc60925cae8cfff87450c88faa30634e4406f1e5a16234ff49ffba5dca7ab",
+      "kernel/printk.c": "a4e6d431a3f56250b4962025290e662ddd211db56567cbba95957df0c4e3b2e3",
+      "kernel/proc.c": "e64ec7b9ae62a5272e7909093843faa74aac5aaf1f26c8ca282a8183a7e9144d",
+      "kernel/proc.h": "d252d11a8eeb77cc8b6c08dbb1250f99d364890b1b22f7783b1f93d734e8e096",
+      "kernel/riscv.h": "f1fefb95e1f2f10979fb4e79eec44b67975f7c37dcc7754f28d26228c81d9067",
+      "kernel/sleeplock.c": "0ddda91203e2ee48285182e165879f25eaf56dc1ba34118e0d7066a34ff455bd",
+      "kernel/sleeplock.h": "70e71f5e3ac908740add92f74058f2264cb86f800b9d1ab4099ff37ce457e9e3",
+      "kernel/spinlock.c": "9f7911af4c249f5b9af5ea28c7b97b675a3e5daf3285cd84458b66e12f1c4851",
+      "kernel/spinlock.h": "82e59d9f745045042c74892b7e055bc5339f8ae438362e4b6f0ff962eae6ee36",
+      "kernel/start.c": "86529a328bcbb240772ef486152d4cf0f541baae06e4969f24824da575a34d87",
+      "kernel/stat.h": "653da9a25a16140de6733b0fa87d2988d0dee962fe75ab5f17fcb50d19e3f8be",
+      "kernel/string.c": "67a31dd59ee8326c5cd0bd6866209682de1ff6f1bcd6c4dc08641a6e2827f192",
+      "kernel/swtch.S": "baff65e42b8f80e3b2ec5e1f67e2033b0b9bd7b35564db998573f576bc816088",
+      "kernel/syscall.c": "6228a60d38969f1f0aad1bda1ef152edcc1e2ec34cbbda6d03740cdea0dd0ef0",
+      "kernel/syscall.h": "8b3a53b48d26e4175239c9f8718882aff43459d8b4b2b11af42cc759b2a5f382",
+      "kernel/sysfile.c": "5e18c50913ebc5c007b06bec86511d93b46d0361fac75291c8456867a7fd0b29",
+      "kernel/sysproc.c": "e1feabc6a995f1d261e973ce54c01f6dc3a6f96fd34bfc238b22ad5b9f0fae9c",
+      "kernel/trampoline.S": "d2e408a32a23016662eaed5e490e626d4911b40aae3144e5e9d7db5691d08e95",
+      "kernel/trap.c": "7f58c2a899bb4c7640d1f28323db884868f573ecf5d2972b1b8dcc5e9c866570",
+      "kernel/types.h": "2b243b4826114e7b4dfcdb80dd3ce26d50e9f6c3b2acc776d2887ffc1cf19785",
+      "kernel/uart.c": "6c284f94eb8fcca9c723015f366a849a441f462b99d16e3cca5880439df6a493",
+      "kernel/virtio.h": "beb83bae22279e8f0358232139e5e368302e59625b72309ed9a32d7bdcb1f0d8",
+      "kernel/virtio_disk.c": "ea2074da81f9f1f7ef808aac832982f4ccfc6b3bad8d1df7a8c037737ed17186",
+      "kernel/vm.c": "37dab50ca55147e9f622017f876c5aaaa90a56084e4dbf9698b8ca79fd429ad4",
+      "kernel/vm.h": "ebd5dfc1a2d28cb16a15dea12ac9467bded6ca4bf652f44b580e4c5bef3fb1a3",
+      "mkfs/mkfs.c": "7bb235c8f644713a07cbd4a22b56ff5752c6b376615367342e4435a8b4547eb0",
+      "test-xv6.py": "454ca32a3a4f1f310d50ea971bccfafd7d5027574a1c2428cd3e78cbebc1211f",
+      "user/cat.c": "44b0acf6d999a9addc466faa090c8349962a7a51528c8af2e7afae4bf2437df0",
+      "user/clonecheck.c": "8ab048b0f9c0aa3ba70535361ac6500143b683e0a42cc44a294df195a477d5ab",
+      "user/dorphan.c": "22b733e653f7e845770266f4c79f0c4be3803aa760b8bbc1d34b841f19288ce5",
+      "user/echo.c": "b51803acf48c2c3e87bebf637c941c4a63d21313f0c6d103cd76753eb72b2145",
+      "user/forktest.c": "2db82f25cd4f248c31744a88b5cd8d332128c7c0e689d6899077dff1f2c08b35",
+      "user/forphan.c": "500755a5f770f8f7385b867119b43fd6f468fb8130a40050258d0b24f08c7eed",
+      "user/grep.c": "691a256810d8cd1ac7033750fae8369aac58a9412461c2c03e19ebcb54f5e787",
+      "user/grind.c": "a40116e15183bf2738980800289db9b93a509d62403e256613212b8126558355",
+      "user/hello.c": "1b0cd57066b15a3641f47145015de4e29aa8b690970ba8802c15bfbc3c7d1001",
+      "user/init.c": "39f1a20c9d369b9f782eeb5c01ef5fa7747b850adeec0a7a1a6549052d4a0018",
+      "user/joinkillwait.c": "22ec5c3539bed32c4b43c623db7eac7e91981c176e5462655d943f08686b8232",
+      "user/kill.c": "bed1eb7a8446eb3295f47d07e1c5bf7eeee0473de8ca9a213fe6eb73bf7d3c49",
+      "user/killrace.c": "263c4f198199155379a049a886b616f52c59a052180777745a031307890d4b8d",
+      "user/leaktest.c": "b2ca71cead875380f31dec14e2e7d4d2d50cb997ff49af1e3b28247867d4b35c",
+      "user/lifecyclecheck.c": "12069254da3ead23209a998792eee3a7155fa61e439fc315629ea74ff7f092af",
+      "user/ln.c": "5d797233c2ae45ce210f2d5e7954084fe84c882b7645fba52bb55c6428d768cc",
+      "user/logstress.c": "aad937861d79ced9af6f33692b2e2c44131260f2863b8fabb2cecb5e726350c2",
+      "user/ls.c": "fde93accc14669a7e69ffbd1ed695608fd7d9b307e1e4662734cc8246454e5d6",
+      "user/mkdir.c": "86c0730a6ae8088a9fa19b0efebf8c59eea9cff20da5a2d4bb3d89f3c1c8c836",
+      "user/parallel_sum.c": "695a660400b5d53e64d798d524520b74938fcaebd75f08d90c3c7113f3794b1a",
+      "user/printf.c": "8c98780668f6418103de788fa8f2c2d16ed419de95a4484e20fe9531194ccbca",
+      "user/procinfo.c": "d611ad3de4eac251246290fd164f1c60f132f2d8e540d2e48067c8e232e35df9",
+      "user/rm.c": "fa81e84bc38dffa25cf4387dcf52781b41822fd65077ab6eb3296fefb14fe551",
+      "user/sh.c": "9f0ea2e437df99f3eecc0adfbf0dd0854f9cb80a8e7a0f636fa73da5b01fc5e3",
+      "user/stressfs.c": "7a88dd1e545ac0207b013430d095e2c45aa692275590d0d997631fa0605f27a1",
+      "user/sync.c": "a3c4a87c18c1da9262524de13c4a7011d0a9d9c456c01098a4c204d4ff3d9734",
+      "user/thread.c": "fa485ab1c1a3d1ad32e828711f6a2e2779b2402a9fedadeb25a793ac99197e9d",
+      "user/thread.h": "ee55648b120c7c75d112a0b7d12626ae7245fb509329a81dd34e5d5d3132dbfb",
+      "user/threadtest.c": "7522719b8e82cdcfb4c7ff7063f242ae1b08100db21c10bf8503f949f303c357",
+      "user/ulib.c": "0bb30cebbd735f730e335e807742e0d20ddf5779d534714f558a606aac2d7a4b",
+      "user/umalloc.c": "510c0c97dc26156ef758aac9823d2c66f3bfa59b8389d4164c22f16ff968b4c5",
+      "user/user.h": "738d252a83472365bf6d263543b437fd8e8b60e15cf7c35555a8a233fa2c5834",
+      "user/user.ld": "33cf919389b25afe2f6ce8d74eebe5687c42037f9be3453f09ba5f6da158c488",
+      "user/usertests.c": "e85e32e55e4fe8a19ebfb307e25d07dff0db264c532392a433871c68a6e6fd3d",
+      "user/usys.pl": "b884db3f654376a869b273cd43783099847a945a74daec5c845a96c67411c6ce",
+      "user/wc.c": "89bdbe572fda16deee86b94365754db4e9834f50c7067a8aedac1b5a89edd769",
+      "user/zombie.c": "eae866f906bd4061737c2704e2e50d82cabc9ef7c0aec86fee3472354e752e4a"
+    }
+  },
+  "source_patch": {
+    "path": "evaluate/ci-crash-ready-barrier-source.patch",
+    "sha256": "56ccc102d58650eee8d9b1fa8eb2615873fdee64bc2179eb45118b88fac78ef0"
+  },
+  "cases": [
+    {
+      "case_id": "cpus4-normal-01",
+      "profile": "cpus4-normal",
+      "cpus": 4,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:52:41+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-normal-01.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-normal-01",
+      "elapsed_seconds": 4.974,
+      "finished_at": "2026-12-11T17:52:46+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 11,
+          "paused_probes": 228
+        }
+      ],
+      "postkill_journal_blocks": [
+        11
+      ],
+      "recovering_lines": 11,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-01/dorphan-before-crash.log",
+          "bytes": 471,
+          "sha256": "0cef76ff61e165a9d8c90887b7110182675e81ee5ef946c9ff105783b94b8dbb"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-01/dorphan-reboot.log",
+          "bytes": 505,
+          "sha256": "4818deaec3c490090f2da4b0a7e500f97385530a38b8a663b08eecdef05e687f"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-01/forphan-before-crash.log",
+          "bytes": 474,
+          "sha256": "eb8550fa51d0d4197d70a26547443bf49f2e9b50f464af9a4938d6946fb2db77"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-01/forphan-reboot.log",
+          "bytes": 493,
+          "sha256": "2cb203b4ade811727ccabcc95df5144e06de064b51f7f37438104b31e306cc03"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-01/log-01-before-crash.log",
+          "bytes": 594,
+          "sha256": "1d286bb47227c7198a3d55088e7716dd573be1982100e0ec944a1b6e0bce884b"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-01/log-01-reboot.log",
+          "bytes": 1754,
+          "sha256": "3ef0a619e34ebb5fe523a0f579aef6bf373650fce2aaa513bb5fd963dcdf1f60"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": false,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "FAIL"
+    },
+    {
+      "case_id": "cpus4-normal-02",
+      "profile": "cpus4-normal",
+      "cpus": 4,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:52:46+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-normal-02.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-normal-02",
+      "elapsed_seconds": 5.476,
+      "finished_at": "2026-12-11T17:52:51+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 11,
+          "paused_probes": 354
+        }
+      ],
+      "postkill_journal_blocks": [
+        11
+      ],
+      "recovering_lines": 11,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-02/dorphan-before-crash.log",
+          "bytes": 471,
+          "sha256": "0cef76ff61e165a9d8c90887b7110182675e81ee5ef946c9ff105783b94b8dbb"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-02/dorphan-reboot.log",
+          "bytes": 493,
+          "sha256": "1b2166cb64151e0825a730af025cb8b7de3a0175ba43a6029da24402f6d9f3d4"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-02/forphan-before-crash.log",
+          "bytes": 474,
+          "sha256": "a753cd4aef522a724a401316b865b2257e335d5bdbf0ebe84be796daf73019cc"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-02/forphan-reboot.log",
+          "bytes": 493,
+          "sha256": "feaf850beeb18e8a3e77948c69ae9d297064582e50c4ada8d25b5011afdf390a"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-02/log-01-before-crash.log",
+          "bytes": 594,
+          "sha256": "c937d71d06390813d5ffaa1510fec8e5d3d7d32251061b86990440a216088d40"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-02/log-01-reboot.log",
+          "bytes": 1755,
+          "sha256": "f9bd2f931c7aafe63d1c8fb9729478fff03cf791c79670ba392f24c1cd5eb74a"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": false,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "FAIL"
+    },
+    {
+      "case_id": "cpus4-normal-03",
+      "profile": "cpus4-normal",
+      "cpus": 4,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:52:51+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-normal-03.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-normal-03",
+      "elapsed_seconds": 6.279,
+      "finished_at": "2026-12-11T17:52:58+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 9,
+          "paused_probes": 330
+        }
+      ],
+      "postkill_journal_blocks": [
+        9
+      ],
+      "recovering_lines": 9,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-03/dorphan-before-crash.log",
+          "bytes": 471,
+          "sha256": "0cef76ff61e165a9d8c90887b7110182675e81ee5ef946c9ff105783b94b8dbb"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-03/dorphan-reboot.log",
+          "bytes": 493,
+          "sha256": "7d4b2c6710c92f07fe15ca330d71f4e254d3799deb73cdd39c989d61554f183d"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-03/forphan-before-crash.log",
+          "bytes": 474,
+          "sha256": "7ba4b758a31e7b8caa93290f76392f712f8cd923b3c3eb63baad4e23ab3ec5e0"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-03/forphan-reboot.log",
+          "bytes": 493,
+          "sha256": "1a491d97fbc56291e3b4b9dfe5c05d7f9fd121de27288109a4d9e5c4cacbe793"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-03/log-01-before-crash.log",
+          "bytes": 594,
+          "sha256": "ed16afa7302c6df7a5be6c8b0e9300f6b3135ce2fc1b604e3c137d447b5ab302"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-03/log-01-reboot.log",
+          "bytes": 1700,
+          "sha256": "b2db7c5b312afb55272246f6cfc153d57e1baa03d3bea1b07574b7e8d905e886"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": false,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "FAIL"
+    },
+    {
+      "case_id": "cpus4-normal-04",
+      "profile": "cpus4-normal",
+      "cpus": 4,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:52:58+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-normal-04.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-normal-04",
+      "elapsed_seconds": 7.781,
+      "finished_at": "2026-12-11T17:53:05+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 9,
+          "paused_probes": 731
+        }
+      ],
+      "postkill_journal_blocks": [
+        9
+      ],
+      "recovering_lines": 9,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-04/dorphan-before-crash.log",
+          "bytes": 471,
+          "sha256": "0cef76ff61e165a9d8c90887b7110182675e81ee5ef946c9ff105783b94b8dbb"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-04/dorphan-reboot.log",
+          "bytes": 493,
+          "sha256": "8be2421e1179d26cd9901c870502662408d5f1f6ed3be438ca51562b3f10b24d"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-04/forphan-before-crash.log",
+          "bytes": 474,
+          "sha256": "7cc27604ae014533a082f8809b9ae8607d4de61c38e1445eb4c248474fdbd87f"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-04/forphan-reboot.log",
+          "bytes": 493,
+          "sha256": "ca27f30cbfd1406b6747fcd1bf0b2ba48f7b3b2e9173feb8fc2b6a854ae3e219"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-04/log-01-before-crash.log",
+          "bytes": 594,
+          "sha256": "f93514b7b88f3076d0e77dbc421b0794ee12722effd986a1ab88c429f14ccb6b"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-04/log-01-reboot.log",
+          "bytes": 1700,
+          "sha256": "c3e42685883e235c37a96bd2db03e682631efe31f7131363c703397ecead2577"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": false,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "FAIL"
+    },
+    {
+      "case_id": "cpus4-normal-05",
+      "profile": "cpus4-normal",
+      "cpus": 4,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:53:05+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-normal-05.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-normal-05",
+      "elapsed_seconds": 5.679,
+      "finished_at": "2026-12-11T17:53:11+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 11,
+          "paused_probes": 348
+        }
+      ],
+      "postkill_journal_blocks": [
+        11
+      ],
+      "recovering_lines": 11,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-05/dorphan-before-crash.log",
+          "bytes": 471,
+          "sha256": "f5cc493572cf718c51d666efedba39771ff0a40d840dd8672dc09d2ff8f47c50"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-05/dorphan-reboot.log",
+          "bytes": 506,
+          "sha256": "83bff35d77277116313338002f43ebb0e01e72b54f0107ab452def31fba4a594"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-05/forphan-before-crash.log",
+          "bytes": 474,
+          "sha256": "8c4e8dca75b60852f77a96a12327bef091fe85b03597f292ac65236c443d0b92"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-05/forphan-reboot.log",
+          "bytes": 494,
+          "sha256": "4d2d693145d0a6a4038c3319e973f7efae56a5d92289407ece508712184a637b"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-05/log-01-before-crash.log",
+          "bytes": 594,
+          "sha256": "1d286bb47227c7198a3d55088e7716dd573be1982100e0ec944a1b6e0bce884b"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-normal-05/log-01-reboot.log",
+          "bytes": 1756,
+          "sha256": "de4c6eafdec30d538ff449d309c7a56e64c96775c535a9afb727b76d9579175d"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": false,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "FAIL"
+    },
+    {
+      "case_id": "cpus4-delay4s-01",
+      "profile": "cpus4-delay4s",
+      "cpus": 4,
+      "startup_delay_seconds": 4,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:53:11+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-delay4s-01.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-01",
+      "elapsed_seconds": 38.767,
+      "finished_at": "2026-12-11T17:53:50+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 9,
+          "paused_probes": 1989
+        }
+      ],
+      "postkill_journal_blocks": [
+        9
+      ],
+      "recovering_lines": 9,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-01/dorphan-before-crash.log",
+          "bytes": 471,
+          "sha256": "91c985688be0a51317522c2c42fd5754251a2df432d5dc5b6de9f243c85dee3b"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-01/dorphan-reboot.log",
+          "bytes": 494,
+          "sha256": "01a7c2431b6c7b913b06f3fb7916a26d88c45b036be25aea8da08c93061c885a"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-01/forphan-before-crash.log",
+          "bytes": 474,
+          "sha256": "609396c03a4096d4270ebd549da020e1ccc538b48f1645ac45d9e9fefbd4d3a4"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-01/forphan-reboot.log",
+          "bytes": 494,
+          "sha256": "1be49f75968518ea43c29350497210db6fff97a91ac4a18e881f3197a66e5c0e"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-01/log-01-before-crash.log",
+          "bytes": 594,
+          "sha256": "8773a9d57b21ae65b769b36fc7bc8186b856ad91e98a002bbad224c3c0cf76d4"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-01/log-01-reboot.log",
+          "bytes": 1701,
+          "sha256": "529918b9155ccc95b4f5b1a29de7c0258f1ba0ee1bbb44580726b6b37eadf33f"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": false,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "FAIL"
+    },
+    {
+      "case_id": "cpus4-delay4s-02",
+      "profile": "cpus4-delay4s",
+      "cpus": 4,
+      "startup_delay_seconds": 4,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:53:50+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-delay4s-02.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-02",
+      "elapsed_seconds": 30.005,
+      "finished_at": "2026-12-11T17:54:20+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 11,
+          "paused_probes": 453
+        }
+      ],
+      "postkill_journal_blocks": [
+        11
+      ],
+      "recovering_lines": 11,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/dorphan-before-crash.log",
+          "bytes": 471,
+          "sha256": "6b6eede99662d059bbef58471fe46262f19ae017c17218786cea92d527fd75b5"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/dorphan-reboot.log",
+          "bytes": 506,
+          "sha256": "a6692853fa382c8b363d882af863f04cb75205d7e7dd53f41dd747a7eaece5d8"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/forphan-before-crash.log",
+          "bytes": 474,
+          "sha256": "609396c03a4096d4270ebd549da020e1ccc538b48f1645ac45d9e9fefbd4d3a4"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/forphan-reboot.log",
+          "bytes": 494,
+          "sha256": "6385c4baac881394752c8abad35f14d45ffc86a10a8315c976402e9a95d4fa6f"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/log-01-before-crash.log",
+          "bytes": 594,
+          "sha256": "0ad26633326089933a7e93ecb54b4fb8f0fd4e95cd0413cda7cfec480a8dcfb5"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/log-01-reboot.log",
+          "bytes": 1768,
+          "sha256": "44d776c166cbc35438b288c944fca902d71bf1d1760d187e90dc870f9fc5a18c"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 4
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": false,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "FAIL"
+    },
+    {
+      "case_id": "cpus4-onehostcpu-01",
+      "profile": "cpus4-onehostcpu",
+      "cpus": 4,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0
+      ],
+      "qemu_affinity_policy": "one allowed host CPU",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:54:20+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-onehostcpu-01.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-01",
+      "elapsed_seconds": 7.232,
+      "finished_at": "2026-12-11T17:54:27+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 3,
+          "paused_probes": 1
+        }
+      ],
+      "postkill_journal_blocks": [
+        3
+      ],
+      "recovering_lines": 3,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-01/dorphan-before-crash.log",
+          "bytes": 457,
+          "sha256": "78ebacd31ed369811da41af068cf33858b9bebe86b1a637a18b22b2e98be1857"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-01/dorphan-reboot.log",
+          "bytes": 492,
+          "sha256": "ebb79698aaac95565a0fc84d3d4b09cd272e35e43a5e7a04789cc98dd2c2ed4c"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-01/forphan-before-crash.log",
+          "bytes": 460,
+          "sha256": "041686eb6d9520b69482762237ea624bf0d78f27f4a8f65d98a3fed3551e22a0"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-01/forphan-reboot.log",
+          "bytes": 480,
+          "sha256": "d311d14068edffe3d5e98dcb14266a69df5b06d33c5963afda52aef38433182c"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-01/log-01-before-crash.log",
+          "bytes": 580,
+          "sha256": "4bb9eb4e5a483d8c74b4468ee4d64c02e55dc6fe26c42b7f98c6af6175a964c6"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-01/log-01-reboot.log",
+          "bytes": 1537,
+          "sha256": "4d3408a6a06e66b7a37832050e786e1b81f285f6e331b3cb448a596feef5e7cd"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": false,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "FAIL"
+    },
+    {
+      "case_id": "cpus4-onehostcpu-02",
+      "profile": "cpus4-onehostcpu",
+      "cpus": 4,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0
+      ],
+      "qemu_affinity_policy": "one allowed host CPU",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:54:27+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-onehostcpu-02.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-02",
+      "elapsed_seconds": 7.383,
+      "finished_at": "2026-12-11T17:54:35+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 3,
+          "paused_probes": 1
+        }
+      ],
+      "postkill_journal_blocks": [
+        3
+      ],
+      "recovering_lines": 3,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-02/dorphan-before-crash.log",
+          "bytes": 457,
+          "sha256": "058ab3b182c1b5fea3ab0a3e6382bbdedfbee7ec089b7359c11e1403b035f3a4"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-02/dorphan-reboot.log",
+          "bytes": 492,
+          "sha256": "275a7a0e9f44e3da15ee4ae9734c383d5bfde8ac4020c7e518b57cc781016632"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-02/forphan-before-crash.log",
+          "bytes": 460,
+          "sha256": "db97fb5b1deec8fbc35f1e9eb6def49017bc07198709b5ef847f27cc36b88c08"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-02/forphan-reboot.log",
+          "bytes": 480,
+          "sha256": "bf3de41ba50e5c202d636f300e04d1040f6f82f21be99f6f0aae5d0e30cccdbf"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-02/log-01-before-crash.log",
+          "bytes": 580,
+          "sha256": "85dbf418495772a0a330a58bbc743dbacac8903e0d33e815f46aeb5eeaa7af83"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-02/log-01-reboot.log",
+          "bytes": 1538,
+          "sha256": "72ea5aacbd394051ef44cbcc368549cfa7e9760e058ae1ef464ab6874f165c4a"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": true,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "PASS"
+    },
+    {
+      "case_id": "cpus4-onehostcpu-03",
+      "profile": "cpus4-onehostcpu",
+      "cpus": 4,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0
+      ],
+      "qemu_affinity_policy": "one allowed host CPU",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:54:35+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus4-onehostcpu-03.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-03",
+      "elapsed_seconds": 7.23,
+      "finished_at": "2026-12-11T17:54:42+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 3,
+          "paused_probes": 4
+        }
+      ],
+      "postkill_journal_blocks": [
+        3
+      ],
+      "recovering_lines": 3,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-03/dorphan-before-crash.log",
+          "bytes": 457,
+          "sha256": "acf9ff591136aba52b61f47b3e3067971eca7e67999bcc6d70116455ef4a70ec"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-03/dorphan-reboot.log",
+          "bytes": 492,
+          "sha256": "5bb7e75e80bd15f1af38483922a527bf7a8feab774aafbc4f8fd95765ef6c53f"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-03/forphan-before-crash.log",
+          "bytes": 460,
+          "sha256": "880148b4de00a8545e088898154e7b4aa7cbced311335b6c42a1707c114efe50"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-03/forphan-reboot.log",
+          "bytes": 492,
+          "sha256": "c052cf70db9d4e2b38afe5eb2dcc5b900215a280a942a2559fbf2ea31034febb"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-03/log-01-before-crash.log",
+          "bytes": 580,
+          "sha256": "6a5c911e66cba761cc745f344daa97b7dc39ef37ff93155d385d5c1318a7a233"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus4-onehostcpu-03/log-01-reboot.log",
+          "bytes": 1538,
+          "sha256": "6d055535ad8907f682ba875186bdbd1e68a1080fb6c8b9bb750113ebfadfc7ed"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": true,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "PASS"
+    },
+    {
+      "case_id": "cpus1-normal-01",
+      "profile": "cpus1-normal",
+      "cpus": 1,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:54:42+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus1-normal-01.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus1-normal-01",
+      "elapsed_seconds": 3.172,
+      "finished_at": "2026-12-11T17:54:45+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 3,
+          "paused_probes": 2
+        }
+      ],
+      "postkill_journal_blocks": [
+        3
+      ],
+      "recovering_lines": 3,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-01/dorphan-before-crash.log",
+          "bytes": 423,
+          "sha256": "16c48788fefe46211fdfca7389f7a83c5e325e48cb9849f7be8db1998b2b4bf5"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-01/dorphan-reboot.log",
+          "bytes": 446,
+          "sha256": "d3d0cad155add714df542f7bea0c9f9093eb6720e33075b8ba467bf4ad331a4a"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-01/forphan-before-crash.log",
+          "bytes": 426,
+          "sha256": "df3612e9cbe93b8d01ab4b00b20b27793633b65bd56b8aecb0089e931d657cdd"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-01/forphan-reboot.log",
+          "bytes": 446,
+          "sha256": "27cee1f24a61001bfd6fffa70c6fb911e82360663cad8da661ad5425034164e5"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-01/log-01-before-crash.log",
+          "bytes": 546,
+          "sha256": "c9efef83092479b7b795d5b0083f5447216bf193dd3a9b9ae991727ac47cf4a3"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-01/log-01-reboot.log",
+          "bytes": 1492,
+          "sha256": "bca111182636ef5c5dd239d1b513dce51a782c3049b519f3b0efcc3a93e1266f"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": true,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "PASS"
+    },
+    {
+      "case_id": "cpus1-normal-02",
+      "profile": "cpus1-normal",
+      "cpus": 1,
+      "startup_delay_seconds": 0,
+      "command": [
+        "/usr/bin/python3",
+        "test-xv6.py",
+        "crash"
+      ],
+      "host_cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "qemu_affinity_policy": "inherit allowed host CPUs",
+      "timeout_seconds": 180,
+      "started_at": "2026-12-11T17:54:45+07:00",
+      "host_log": "evaluate/ci-crash-ready-barrier-cpus1-normal-02.log",
+      "guest_transcripts": "evaluate/ci-crash-ready-barrier/cpus1-normal-02",
+      "elapsed_seconds": 2.971,
+      "finished_at": "2026-12-11T17:54:48+07:00",
+      "returncode": 0,
+      "timed_out": false,
+      "ok_count": 3,
+      "checkpoints": [
+        {
+          "committed_blocks": 3,
+          "paused_probes": 3
+        }
+      ],
+      "postkill_journal_blocks": [
+        3
+      ],
+      "recovering_lines": 3,
+      "f5_sizes": [
+        2000
+      ],
+      "initialized_lines": 1,
+      "synced_lines": 1,
+      "ready_lines": 1,
+      "transcript_manifest": [
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-02/dorphan-before-crash.log",
+          "bytes": 423,
+          "sha256": "16c48788fefe46211fdfca7389f7a83c5e325e48cb9849f7be8db1998b2b4bf5"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-02/dorphan-reboot.log",
+          "bytes": 446,
+          "sha256": "1a9b0090b0627f8cb1e9bf25a0f77003171937be39846e1556d47426aaf01c4c"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-02/forphan-before-crash.log",
+          "bytes": 426,
+          "sha256": "df3612e9cbe93b8d01ab4b00b20b27793633b65bd56b8aecb0089e931d657cdd"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-02/forphan-reboot.log",
+          "bytes": 458,
+          "sha256": "247419c623474e43abb14c8967e79e6a716949875965b13bb6e1001a563fa2d3"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-02/log-01-before-crash.log",
+          "bytes": 546,
+          "sha256": "c9efef83092479b7b795d5b0083f5447216bf193dd3a9b9ae991727ac47cf4a3"
+        },
+        {
+          "path": "evaluate/ci-crash-ready-barrier/cpus1-normal-02/log-01-reboot.log",
+          "bytes": 1492,
+          "sha256": "2278cabe87fca698cd2e6e610bb68031a3120d1652caf5b3d4715d092084d86e"
+        }
+      ],
+      "observed_qemu_affinities": [
+        {
+          "transcript": "dorphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "dorphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "forphan-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-before-crash.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        },
+        {
+          "transcript": "log-01-reboot.log",
+          "host_cpu_affinity": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "startup_delay_seconds": 0
+        }
+      ],
+      "checks": {
+        "exit_zero": true,
+        "three_plain_OK": true,
+        "host_initialized_synced_ready_order": true,
+        "saved_guest_barrier": true,
+        "saved_guest_replay": true,
+        "complete_guest_transcripts": true,
+        "guest_cpus_verified": true,
+        "qemu_affinity_and_delay_verified": true,
+        "nonempty_checkpoint": true,
+        "nonempty_postkill_journal": true,
+        "replay_observed": true,
+        "f5_size_2000": true,
+        "no_FAIL_or_panic": true
+      },
+      "status": "PASS"
+    }
+  ],
+  "source_end": {
+    "head": "e5549a1990edf5e8fbefd90ed0999daf93e96e57",
+    "source_sha256": "bbd12b20fec9f6f5e9494e0b8f6e95591be04384f05bb6ccb7b5d2d381ddfb73",
+    "files": {
+      "Makefile": "fc2c3adfb0f85c9123c9ddef31057700a98a2c9fe952f595de2ad4c90f0d9ebc",
+      "README": "62e7b5718d95ed57222e818e0a4a44cb827b822c89d6da0d682f541222e7b0a1",
+      "evaluate/ci-crash-ready-barrier-evaluation.py": "5dc27681732ad3bf38557696adf366e48f541cbe456d22559cac6edff18db72c",
+      "kernel/addrspace.c": "a3562d708fc85f5d9df69cd38745fb430b0d033f05107901ba3dcf013cdfccdc",
+      "kernel/addrspace.h": "30ead6f8c78944163f7b082b1dc3207f36b53f5a98543f3772a088fb26c9893d",
+      "kernel/bio.c": "5a0dcfd6266635ba55eaa32611d9e274e3f752402ec0964661bef7a954bd8108",
+      "kernel/buf.h": "00b344a48220ddeaff96b60730ace733c811ea9b33ee1ead76790716c3847614",
+      "kernel/console.c": "d3088059d9591e367b7b15706590e472fe38cc505b22d7d8cf03b8da5de5d699",
+      "kernel/defs.h": "4c97c471e3bcd3277d6ba181e0b7992390c6f9a9b54deedd2aeef6f55c9da4e0",
+      "kernel/elf.h": "f51c9ad3bed12d4047e5b6aa62086685ad1fa8c1ac0709076f6390eda6306ac5",
+      "kernel/entry.S": "bc064b802759060414c3ce9ae94cd8b609d6a7adf42e8bf857899de81da10b2f",
+      "kernel/exec.c": "d771fb78521add5439ca24c57c14514f4ee40a15783adc6a016b66ffee259aa3",
+      "kernel/fcntl.h": "c8c2a7fa8a9c432be55dcd4bd6db9429c88c3a95cec6f79a576968b36048e166",
+      "kernel/file.c": "b31fe01b67f97c8e00c36150cf16ec0ea7d27d2f324b6066d0f62eeddff4a4ac",
+      "kernel/file.h": "8b1d433b0deca07fab07bb9eb4e750d0b7c869b33f3b448447dbfca5f2814826",
+      "kernel/fs.c": "eb2cab16ab4eac8059e022e5c009c14d12fc35b720dd63e147270a1dbc50eed6",
+      "kernel/fs.h": "08118f92377d555b5352579518c26ad5093188c6f88257be70d1f122691545a3",
+      "kernel/kalloc.c": "44ce583860f46573f16a857ad6c3c41b53054e8e7174ca1532314d8cb02d7d76",
+      "kernel/kernel.ld": "5bfb4cc2da14087b472181653b7e0de6639c34222d78f2c1f1f84aa68c7304a8",
+      "kernel/kernelvec.S": "a88f4ea371d9416e9a371ee15a74d5f24b7b2712ac1a1d92ef42015eb2224d3f",
+      "kernel/log.c": "62c1a96498b2e345f24ddf13bc81b7bdee89f845d6d8d553f07dbb43ff498f71",
+      "kernel/main.c": "4ace3e1c7829a8b6e516e6636872b4821a2deda869210806a939d23d60c46df5",
+      "kernel/memlayout.h": "2552eca1eca9108fcd9fa74170c8979974b6e3aad5aea1b2c3450dc634a48970",
+      "kernel/param.h": "2e231d4c792da80c39668de92d56c28e9d24fd1bdc190435f7ce4025d24bbb59",
+      "kernel/pipe.c": "c38b2e8b0530d1382d9dc3a957954ab3cf6ae3bb8fd232362d0f908da96ec5bb",
+      "kernel/plic.c": "125fc60925cae8cfff87450c88faa30634e4406f1e5a16234ff49ffba5dca7ab",
+      "kernel/printk.c": "a4e6d431a3f56250b4962025290e662ddd211db56567cbba95957df0c4e3b2e3",
+      "kernel/proc.c": "e64ec7b9ae62a5272e7909093843faa74aac5aaf1f26c8ca282a8183a7e9144d",
+      "kernel/proc.h": "d252d11a8eeb77cc8b6c08dbb1250f99d364890b1b22f7783b1f93d734e8e096",
+      "kernel/riscv.h": "f1fefb95e1f2f10979fb4e79eec44b67975f7c37dcc7754f28d26228c81d9067",
+      "kernel/sleeplock.c": "0ddda91203e2ee48285182e165879f25eaf56dc1ba34118e0d7066a34ff455bd",
+      "kernel/sleeplock.h": "70e71f5e3ac908740add92f74058f2264cb86f800b9d1ab4099ff37ce457e9e3",
+      "kernel/spinlock.c": "9f7911af4c249f5b9af5ea28c7b97b675a3e5daf3285cd84458b66e12f1c4851",
+      "kernel/spinlock.h": "82e59d9f745045042c74892b7e055bc5339f8ae438362e4b6f0ff962eae6ee36",
+      "kernel/start.c": "86529a328bcbb240772ef486152d4cf0f541baae06e4969f24824da575a34d87",
+      "kernel/stat.h": "653da9a25a16140de6733b0fa87d2988d0dee962fe75ab5f17fcb50d19e3f8be",
+      "kernel/string.c": "67a31dd59ee8326c5cd0bd6866209682de1ff6f1bcd6c4dc08641a6e2827f192",
+      "kernel/swtch.S": "baff65e42b8f80e3b2ec5e1f67e2033b0b9bd7b35564db998573f576bc816088",
+      "kernel/syscall.c": "6228a60d38969f1f0aad1bda1ef152edcc1e2ec34cbbda6d03740cdea0dd0ef0",
+      "kernel/syscall.h": "8b3a53b48d26e4175239c9f8718882aff43459d8b4b2b11af42cc759b2a5f382",
+      "kernel/sysfile.c": "5e18c50913ebc5c007b06bec86511d93b46d0361fac75291c8456867a7fd0b29",
+      "kernel/sysproc.c": "e1feabc6a995f1d261e973ce54c01f6dc3a6f96fd34bfc238b22ad5b9f0fae9c",
+      "kernel/trampoline.S": "d2e408a32a23016662eaed5e490e626d4911b40aae3144e5e9d7db5691d08e95",
+      "kernel/trap.c": "7f58c2a899bb4c7640d1f28323db884868f573ecf5d2972b1b8dcc5e9c866570",
+      "kernel/types.h": "2b243b4826114e7b4dfcdb80dd3ce26d50e9f6c3b2acc776d2887ffc1cf19785",
+      "kernel/uart.c": "6c284f94eb8fcca9c723015f366a849a441f462b99d16e3cca5880439df6a493",
+      "kernel/virtio.h": "beb83bae22279e8f0358232139e5e368302e59625b72309ed9a32d7bdcb1f0d8",
+      "kernel/virtio_disk.c": "ea2074da81f9f1f7ef808aac832982f4ccfc6b3bad8d1df7a8c037737ed17186",
+      "kernel/vm.c": "37dab50ca55147e9f622017f876c5aaaa90a56084e4dbf9698b8ca79fd429ad4",
+      "kernel/vm.h": "ebd5dfc1a2d28cb16a15dea12ac9467bded6ca4bf652f44b580e4c5bef3fb1a3",
+      "mkfs/mkfs.c": "7bb235c8f644713a07cbd4a22b56ff5752c6b376615367342e4435a8b4547eb0",
+      "test-xv6.py": "454ca32a3a4f1f310d50ea971bccfafd7d5027574a1c2428cd3e78cbebc1211f",
+      "user/cat.c": "44b0acf6d999a9addc466faa090c8349962a7a51528c8af2e7afae4bf2437df0",
+      "user/clonecheck.c": "8ab048b0f9c0aa3ba70535361ac6500143b683e0a42cc44a294df195a477d5ab",
+      "user/dorphan.c": "22b733e653f7e845770266f4c79f0c4be3803aa760b8bbc1d34b841f19288ce5",
+      "user/echo.c": "b51803acf48c2c3e87bebf637c941c4a63d21313f0c6d103cd76753eb72b2145",
+      "user/forktest.c": "2db82f25cd4f248c31744a88b5cd8d332128c7c0e689d6899077dff1f2c08b35",
+      "user/forphan.c": "500755a5f770f8f7385b867119b43fd6f468fb8130a40050258d0b24f08c7eed",
+      "user/grep.c": "691a256810d8cd1ac7033750fae8369aac58a9412461c2c03e19ebcb54f5e787",
+      "user/grind.c": "a40116e15183bf2738980800289db9b93a509d62403e256613212b8126558355",
+      "user/hello.c": "1b0cd57066b15a3641f47145015de4e29aa8b690970ba8802c15bfbc3c7d1001",
+      "user/init.c": "39f1a20c9d369b9f782eeb5c01ef5fa7747b850adeec0a7a1a6549052d4a0018",
+      "user/joinkillwait.c": "22ec5c3539bed32c4b43c623db7eac7e91981c176e5462655d943f08686b8232",
+      "user/kill.c": "bed1eb7a8446eb3295f47d07e1c5bf7eeee0473de8ca9a213fe6eb73bf7d3c49",
+      "user/killrace.c": "263c4f198199155379a049a886b616f52c59a052180777745a031307890d4b8d",
+      "user/leaktest.c": "b2ca71cead875380f31dec14e2e7d4d2d50cb997ff49af1e3b28247867d4b35c",
+      "user/lifecyclecheck.c": "12069254da3ead23209a998792eee3a7155fa61e439fc315629ea74ff7f092af",
+      "user/ln.c": "5d797233c2ae45ce210f2d5e7954084fe84c882b7645fba52bb55c6428d768cc",
+      "user/logstress.c": "aad937861d79ced9af6f33692b2e2c44131260f2863b8fabb2cecb5e726350c2",
+      "user/ls.c": "fde93accc14669a7e69ffbd1ed695608fd7d9b307e1e4662734cc8246454e5d6",
+      "user/mkdir.c": "86c0730a6ae8088a9fa19b0efebf8c59eea9cff20da5a2d4bb3d89f3c1c8c836",
+      "user/parallel_sum.c": "695a660400b5d53e64d798d524520b74938fcaebd75f08d90c3c7113f3794b1a",
+      "user/printf.c": "8c98780668f6418103de788fa8f2c2d16ed419de95a4484e20fe9531194ccbca",
+      "user/procinfo.c": "d611ad3de4eac251246290fd164f1c60f132f2d8e540d2e48067c8e232e35df9",
+      "user/rm.c": "fa81e84bc38dffa25cf4387dcf52781b41822fd65077ab6eb3296fefb14fe551",
+      "user/sh.c": "9f0ea2e437df99f3eecc0adfbf0dd0854f9cb80a8e7a0f636fa73da5b01fc5e3",
+      "user/stressfs.c": "7a88dd1e545ac0207b013430d095e2c45aa692275590d0d997631fa0605f27a1",
+      "user/sync.c": "a3c4a87c18c1da9262524de13c4a7011d0a9d9c456c01098a4c204d4ff3d9734",
+      "user/thread.c": "fa485ab1c1a3d1ad32e828711f6a2e2779b2402a9fedadeb25a793ac99197e9d",
+      "user/thread.h": "ee55648b120c7c75d112a0b7d12626ae7245fb509329a81dd34e5d5d3132dbfb",
+      "user/threadtest.c": "7522719b8e82cdcfb4c7ff7063f242ae1b08100db21c10bf8503f949f303c357",
+      "user/ulib.c": "0bb30cebbd735f730e335e807742e0d20ddf5779d534714f558a606aac2d7a4b",
+      "user/umalloc.c": "510c0c97dc26156ef758aac9823d2c66f3bfa59b8389d4164c22f16ff968b4c5",
+      "user/user.h": "738d252a83472365bf6d263543b437fd8e8b60e15cf7c35555a8a233fa2c5834",
+      "user/user.ld": "33cf919389b25afe2f6ce8d74eebe5687c42037f9be3453f09ba5f6da158c488",
+      "user/usertests.c": "e85e32e55e4fe8a19ebfb307e25d07dff0db264c532392a433871c68a6e6fd3d",
+      "user/usys.pl": "b884db3f654376a869b273cd43783099847a945a74daec5c845a96c67411c6ce",
+      "user/wc.c": "89bdbe572fda16deee86b94365754db4e9834f50c7067a8aedac1b5a89edd769",
+      "user/zombie.c": "eae866f906bd4061737c2704e2e50d82cabc9ef7c0aec86fee3472354e752e4a"
+    }
+  },
+  "source_unchanged": true,
+  "finished_at": "2026-12-11T17:54:48+07:00",
+  "full_usertests": {
+    "log": "evaluate/ci-crash-ready-barrier-usertests-full.log",
+    "status": "PASS",
+    "sha256": "3bde3cda8badd48c54f7a6406d62fcb57892394eabef9cad25f6322fab145183"
+  }
+}

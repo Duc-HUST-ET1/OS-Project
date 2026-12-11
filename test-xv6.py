@@ -8,7 +8,8 @@
 # ./test-xv6.py crash  (runs the crash tests)
 # ./test-xv6.py log (runs the log crash test)
 
-import argparse, os, inspect, re, signal, subprocess, sys, time
+import argparse, os, inspect, re, select, signal, struct, subprocess, sys, time
+from pathlib import Path
 from subprocess import run
 
 sys.stdout.reconfigure(line_buffering=True)
@@ -17,43 +18,43 @@ parser = argparse.ArgumentParser()
 parser.add_argument('testrex', help="test name or regular expression")
 parser.add_argument("-q", action='store_true', help="usertests quick")
 args = parser.parse_args()
+LOG_DIR = Path(os.environ.get(
+    "XV6_TEST_LOG_DIR",
+    "evaluate/ci-crash-recovery/" + time.strftime("%Y%m%d-%H%M%S") + f"-{os.getpid()}"))
 
 class QEMU(object):
 
-    def __init__(self, reset=False):
+    def __init__(self, reset=False, label="qemu"):
+        self.label = label
         if reset:
             self.build_xv6()
             self.reset_fs()
         q = ["make", "qemu"]
         self.proc = subprocess.Popen(q, stdin=subprocess.PIPE,
                                       stdout=subprocess.PIPE,
-                                      stderr=subprocess.STDOUT)
+                                      stderr=subprocess.STDOUT,
+                                      start_new_session=True)
         os.set_blocking(self.proc.stdout.fileno(), False)
         self.output = ""
         self.outbytes = bytearray()
         self.reported = 0
-        time.sleep(1)
+        self.stopped = False
+        # Boot time depends on the runner. Keep the whole boot transcript,
+        # including recovery messages, and issue commands only at the shell.
+        self.monitor(r'^\$ ', timeout=60)
 
     def reset_fs(self):
-        try:
-            run(["rm", "-f", "fs.img"], check=True)
-            run(["make", "fs.img"], check=True)
-        except subprocess.CalledProcessError as e:
-            print(f"Command failed with exit code {e.returncode}")
+        Path("fs.img").unlink(missing_ok=True)
+        run(["make", "fs.img"], check=True)
 
     def build_xv6(self):
-        try:
-            run(["make", "kernel/kernel"], check=True)
-        except subprocess.CalledProcessError as e:
-            print(f"Command failed with exit code {e.returncode}")
+        run(["make", "kernel/kernel"], check=True)
 
     def save_output(self):
-      try:
-        with open("test-xv6.out", "w") as f:
-            f.write(self.output)
-            f.close()
-      except OSError as e:
-        print("Provided a bad results path. Error:", e)     
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        path = LOG_DIR / (self.label + ".log")
+        path.write_text(self.output)
+        print("Guest transcript:", path)
         
     def cmd(self, c):
         if isinstance(c, str):
@@ -61,17 +62,42 @@ class QEMU(object):
         self.proc.stdin.write(c)
         self.proc.stdin.flush()
         
-    def crash(self):
-        ps = run(['ps', '-opid', '--no-headers', '--ppid', str(self.proc.pid)], stdout=subprocess.PIPE, encoding='utf8')
+    def qemu_pid(self):
+        ps = run(['ps', '-opid', '--no-headers', '--ppid', str(self.proc.pid)],
+                 check=True, stdout=subprocess.PIPE, encoding='utf8')
         kids = [int(line) for line in ps.stdout.splitlines()]
-        if len(kids) == 0:
-            print("no qemu")
-            sys.exit(1)
-        print("kill", kids[0])
-        os.kill(kids[0], signal.SIGKILL)
+        if len(kids) != 1:
+            self.error("expected one QEMU child", kids)
+        return kids[0]
+
+    def crash(self, pid=None):
+        pid = self.qemu_pid() if pid is None else pid
+        print("kill", pid)
+        os.kill(pid, signal.SIGKILL)
+        # make reaps its QEMU child before it exits. Do not reuse the disk early.
+        self.proc.wait(timeout=10)
+        self.read()
 
     def stop(self):
-        self.proc.terminate()
+        if self.stopped:
+            return
+        self.stopped = True
+        try:
+            os.killpg(self.proc.pid, signal.SIGCONT)
+            os.killpg(self.proc.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            self.proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(self.proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            self.proc.wait(timeout=5)
+        self.read()
+        self.proc.stdin.close()
+        self.proc.stdout.close()
 
     def read(self):
         while True:
@@ -89,8 +115,9 @@ class QEMU(object):
 
     def error(self, *regexps):
         print("FAIL: match failed", regexps)
-        self.save_output()
         self.stop()
+        self.save_output()
+        print("\n".join(self.lines()[-40:]))
         sys.exit(1)
 
     def match(self, *regexps, exit=True):
@@ -116,60 +143,120 @@ class QEMU(object):
         self.reported = end
 
     def monitor(self, *regexps, progress="", timeout):
-        deadline = time.time() + timeout
+        deadline = time.monotonic() + timeout
         while True:
-            time.sleep(1)
-            timeleft = deadline - time.time()
-            if timeleft < 0:
-                self.error(*regexps)
             self.read()
+            if re.search(r'^panic:', self.output, re.MULTILINE):
+                self.error("guest kernel panic", *regexps)
             if progress:
                 self.progress(progress)
             if self.match(*regexps, exit=False):
                 return
+            if self.proc.poll() is not None:
+                self.error("QEMU exited before expected output", *regexps)
+            timeleft = deadline - time.monotonic()
+            if timeleft <= 0:
+                self.error(*regexps)
+            select.select([self.proc.stdout], [], [], min(0.1, timeleft))
 
-def crash_log():
-    q = QEMU(True)
-    q.cmd("logstress f0 f1 f2 f3 f4 f5\n")
-    time.sleep(2)
-    q.crash()
-    q.stop()
+def journal_blocks():
+    # xv6 superblock: eight little-endian uints in block 1 (BSIZE=1024).
+    # Read only: the test never fabricates a committed transaction.
+    with open("fs.img", "rb", buffering=0) as image:
+        image.seek(1024)
+        magic, size, _, _, nlog, logstart, _, _ = struct.unpack("<8I", image.read(32))
+        if magic != 0x10203040 or not 0 < logstart < size or nlog < 2:
+            raise RuntimeError("invalid xv6 superblock")
+        image.seek(logstart * 1024)
+        blocks, = struct.unpack("<I", image.read(4))
+        if blocks >= nlog:
+            raise RuntimeError("invalid xv6 journal header")
+        return blocks
 
-def recover_log():
-    q = QEMU()
-    time.sleep(2)
-    q.read()
-    ok = q.match('^recovering', exit=False)
-    if ok:
-        q.cmd("ls\n")
-        q.monitor('f5', timeout=30)
-    q.stop()
-    return ok
+
+def crash_log(attempt):
+    q = QEMU(True, label=f"log-{attempt:02d}-before-crash")
+    try:
+        q.cmd("logstress --crash f0 f1 f2 f3 f4 f5\n")
+        ready_deadline = time.monotonic() + 30
+        for phase in ("INITIALIZED", "SYNCED", "READY"):
+            q.monitor(rf'^logstress: {phase} workers=6 bytes=2000$',
+                      timeout=max(0, ready_deadline - time.monotonic()))
+        pid = q.qemu_pid()
+        deadline = time.monotonic() + 15
+        probes = 0
+        while time.monotonic() < deadline:
+            os.kill(pid, signal.SIGSTOP)
+            # Observe the stopped QEMU leader before reading the journal; the
+            # post-kill check below rejects a header cleared by in-flight I/O.
+            paused = time.monotonic() + 1
+            while not re.search(r'^State:\s+T', Path(f"/proc/{pid}/status").read_text(), re.MULTILINE):
+                if time.monotonic() >= paused:
+                    q.error("QEMU did not pause for crash checkpoint")
+                time.sleep(0.001)
+            probes += 1
+            blocks = journal_blocks()
+            if blocks:
+                print(f"Crash checkpoint: committed_blocks={blocks}, paused_probes={probes}")
+                q.crash(pid)
+                remaining = journal_blocks()
+                print(f"Journal after kill: committed_blocks={remaining}")
+                return remaining > 0
+            os.kill(pid, signal.SIGCONT)
+            time.sleep(0.005)
+        q.error("no committed journal observed during active writes")
+    finally:
+        q.stop()
+        q.save_output()
+
+def recover_log(attempt):
+    q = QEMU(label=f"log-{attempt:02d}-reboot")
+    try:
+        ok = q.match('^recovering', exit=False)
+        if ok:
+            q.cmd("ls\n")
+            q.monitor(r'^f5\s+2\s+\d+\s+2000\s*$', timeout=30)
+        else:
+            print("No journal replay observed; boot transcript follows:")
+            print(q.output)
+        return ok
+    finally:
+        q.stop()
+        q.save_output()
 
 def forphan():
-    q = QEMU(True)
-    q.cmd("forphan\n")
-    q.monitor('wait', timeout=30)
-    q.crash()
-    q.stop()
+    q = QEMU(True, label="forphan-before-crash")
+    try:
+        q.cmd("forphan\n")
+        q.monitor('wait for kill and reclaim', timeout=30)
+        q.crash()
+    finally:
+        q.stop()
+        q.save_output()
 
 def dorphan():
-    q = QEMU(True)
-    q.cmd("dorphan\n")
-    q.monitor('wait', timeout=30)
-    q.crash()
-    q.stop()
+    q = QEMU(True, label="dorphan-before-crash")
+    try:
+        q.cmd("dorphan\n")
+        q.monitor('wait for kill and reclaim', timeout=30)
+        q.crash()
+    finally:
+        q.stop()
+        q.save_output()
 
-def recover_orphan():
-    q = QEMU()
-    q.monitor('^ireclaim', timeout=30)
-    q.stop()
+def recover_orphan(label):
+    q = QEMU(label=label + "-reboot")
+    try:
+        q.monitor('^ireclaim', timeout=30)
+    finally:
+        q.stop()
+        q.save_output()
 
 def test_log():
     print("Test recovery of log")
     for i in range(20):
-        crash_log()
-        ok = recover_log()
+        checkpoint = crash_log(i + 1)
+        ok = checkpoint and recover_log(i + 1)
         if ok:
             print("OK")
             return
@@ -180,13 +267,13 @@ def test_log():
 def test_forphan():
     print("Test recovery of an orphaned file")
     forphan()
-    recover_orphan()
+    recover_orphan("forphan")
     print("OK")
 
 def test_dorphan():
     print("Test recovery of an orphaned file")
     dorphan()
-    recover_orphan()
+    recover_orphan("dorphan")
     print("OK")
 
 def test_crash():
@@ -202,10 +289,13 @@ def test_usertests(test=""):
         timeout = 300
     elif test != "":
         opt += " " + test
-    q = QEMU(True)
-    q.cmd("usertests" + opt + "\n")
-    q.monitor('^ALL TESTS PASSED', progress='test', timeout=timeout)
-    q.stop()
+    q = QEMU(True, label="usertests")
+    try:
+        q.cmd("usertests" + opt + "\n")
+        q.monitor('^ALL TESTS PASSED', progress='test', timeout=timeout)
+    finally:
+        q.stop()
+        q.save_output()
 
 def main():
     print(args)

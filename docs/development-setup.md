@@ -80,6 +80,49 @@ make fmt-check CLANG_FORMAT=/path/to/clang-format-21
 Run `make fmt-check` before pushing. CI runs this check before building and
 executing the full usertests and filesystem crash recovery tests on `CPUS=4`.
 
+## Filesystem crash recovery checks
+
+```bash
+CPUS=4 ./test-xv6.py crash
+CPUS=4 ./test-xv6.py usertests
+```
+
+The harness waits for the actual xv6 shell before issuing commands. For log
+recovery it runs `logstress --crash`. After their initial write, all six workers
+wait on a START pipe so the parent can sync without continuous writers. The
+parent reports INITIALIZED, SYNCED, and READY as it collects acknowledgements,
+finishes sync, and releases the workers. All three phases share a 30-second
+startup deadline. The harness then pauses QEMU to observe a nonempty committed journal
+before killing it. The reboot must report journal replay and list `f5` with the
+expected size of 2,000 bytes. The orphan-file and orphan-directory tests must
+also report inode reclamation. The host reads the journal without modifying it.
+
+The `--crash` workload repeatedly overwrites six 2,000-byte files so the stress
+continues without exhausting the image. The ordinary `logstress file...` mode
+still performs the finite append workload. The write buffer is sized to match
+the actual 2,000-byte writes.
+
+Guest boot/workload/recovery transcripts are saved in
+`evaluate/ci-crash-recovery/<run-id>/`. Set `XV6_TEST_LOG_DIR` to choose a run's
+directory. Errors also print the recent guest output in the CI job log. QEMU is
+terminated and awaited before the next image reset.
+
+To repeat the startup-barrier fix under normal startup, a controlled four-second
+QEMU startup delay, `CPUS=1`, and four guest CPUs sharing one host CPU, then
+generate its table and chart:
+
+```bash
+python3 evaluate/ci-crash-ready-barrier-evaluation.py --run --overwrite
+```
+
+The earlier `ci-crash-recovery-evaluation.*` files retain the original nine-run
+measurements. They predate the startup barrier and did not expose the later CI
+READY timeout; use `ci-crash-ready-barrier-*` for the new candidate.
+
+Run one test process at a time against this repository's `fs.img`. Repetition
+confirms the recorded smoke checks; it does not validate the newest unique file
+contents or every possible power-loss point.
+
 ## Common troubleshooting
 
 ### Toolchain not found

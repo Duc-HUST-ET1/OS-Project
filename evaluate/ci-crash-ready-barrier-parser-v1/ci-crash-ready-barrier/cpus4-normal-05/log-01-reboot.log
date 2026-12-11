@@ -1,0 +1,60 @@
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 4 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+EVALUATION QEMU host_cpu_affinity=0,1,2,3,4,5,6,7 startup_delay_seconds=0
+
+xv6 kernel is booting
+
+hart 3 starting
+hart 2 starting
+hart 1 starting
+recovering tail 0 dst 1512
+recovering tail 1 dst 1513
+recovering tail 2 dst 35
+recovering tail 3 dst 1514
+recovering tail 4 dst 1515
+recovering tail 5 dst 1516
+recovering tail 6 dst 1517
+recovering tail 7 dst 1510
+recovering tail 8 dst 1511
+recovering tail 9 dst 1518
+recovering tail 10 dst 1519
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 42352
+echo           2 4 41248
+forktest       2 5 17144
+grep           2 6 45680
+init           2 7 41672
+kill           2 8 41232
+ln             2 9 41040
+ls             2 10 44264
+mkdir          2 11 41304
+rm             2 12 41288
+sh             2 13 63768
+stressfs       2 14 42016
+usertests      2 15 207920
+grind          2 16 57216
+wc             2 17 43352
+zombie         2 18 40688
+logstress      2 19 45936
+forphan        2 20 41976
+dorphan        2 21 41456
+sync           2 22 40784
+hello          2 23 40656
+procinfo       2 24 40600
+threadtest     2 25 45024
+clonecheck     2 26 42184
+parallel_sum   2 27 47024
+leaktest       2 28 67832
+lifecyclecheck 2 29 51928
+killrace       2 30 45152
+joinkillwait   2 31 46976
+console        3 32 0
+f0             2 33 2000
+f1             2 34 2000
+f2             2 35 2000
+f3             2 36 2000
+f4             2 37 2000
+f5             2 38 2000qemu-system-riscv64: terminating on signal 15 from pid 1084 (make)

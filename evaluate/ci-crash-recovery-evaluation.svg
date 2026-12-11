@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" role="img" aria-labelledby="title desc">
+<title id="title">Measured crash-recovery checks by profile</title>
+<desc id="desc">Observed passing runs divided by actual recorded runs. Small repeat counts do not establish reliability probabilities.</desc>
+<rect width="1000" height="380" fill="#ffffff"/>
+<g font-family="sans-serif" fill="#172b4d">
+<text x="30" y="36" font-size="22" font-weight="bold">CI crash recovery — observed runs</text>
+<text x="30" y="62" font-size="14">Member B: Trần Anh Đức · 20233337 · measured counts, not a reliability estimate</text>
+<text x="30" y="99" font-size="13">Profile</text>
+<text x="300" y="99" font-size="13">PASS / actual runs</text>
+<text x="690" y="99" font-size="13">Post-kill journal blocks (per run)</text>
+<text x="30" y="140" font-size="15">CPUS=4, startup delay=0s</text>
+<text x="30" y="159" font-size="12" fill="#526477">planned n=5; actual n=5</text>
+<rect x="300" y="123" width="290" height="24" rx="3" fill="#e6ebf0"/>
+<rect x="300" y="123" width="290.00" height="24" rx="3" fill="#23855b"/>
+<text x="605" y="140" font-size="15">5/5</text>
+<text x="690" y="140" font-size="14">3; 3; 3; 3; 3</text>
+<text x="30" y="208" font-size="15">CPUS=4, startup delay=4s</text>
+<text x="30" y="227" font-size="12" fill="#526477">planned n=2; actual n=2</text>
+<rect x="300" y="191" width="290" height="24" rx="3" fill="#e6ebf0"/>
+<rect x="300" y="191" width="290.00" height="24" rx="3" fill="#23855b"/>
+<text x="605" y="208" font-size="15">2/2</text>
+<text x="690" y="208" font-size="14">3; 3</text>
+<text x="30" y="276" font-size="15">CPUS=1, startup delay=0s</text>
+<text x="30" y="295" font-size="12" fill="#526477">planned n=2; actual n=2</text>
+<rect x="300" y="259" width="290" height="24" rx="3" fill="#e6ebf0"/>
+<rect x="300" y="259" width="290.00" height="24" rx="3" fill="#23855b"/>
+<text x="605" y="276" font-size="15">2/2</text>
+<text x="690" y="276" font-size="14">3; 3</text>
+<text x="30" y="345" font-size="13">Source during session: unchanged. Complete nine-case gate: PASS.</text>
+</g></svg>
