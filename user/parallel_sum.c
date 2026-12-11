@@ -3,7 +3,7 @@
 #include "user/user.h"
 #include "user/thread.h"
 
-#define ARRAY_SIZE 100000
+#define ARRAY_SIZE   100000
 #define COMPUTE_LOAD 4000
 
 static int array[ARRAY_SIZE];
@@ -17,7 +17,9 @@ struct slice {
 };
 
 // Hàm tính toán CPU-bound workload
-long long heavy_calc(int val) {
+long long
+heavy_calc(int val)
+{
   long long res = val;
   for (int i = 0; i < COMPUTE_LOAD; i++) {
     res = (res * 3 + 1) % 1000000007;
@@ -25,7 +27,7 @@ long long heavy_calc(int val) {
   return res;
 }
 
-void*
+void *
 sum_worker(void *arg)
 {
   struct slice *s = (struct slice *)arg;
@@ -43,7 +45,9 @@ sum_worker(void *arg)
   return 0;
 }
 
-uint run_benchmark(int num_workers, long long *out_sum) {
+uint
+run_benchmark(int num_workers, long long *out_sum)
+{
   mutex_init(&sum_lock);
   global_sum = 0;
   struct slice slices[num_workers];
@@ -91,7 +95,8 @@ main(int argc, char *argv[])
     single_sum += heavy_calc(array[i]);
   }
   uint t_baseline = uptime() - t_single_start;
-  printf("[-] Baseline (Don luong): Tong = %lld | Thoi gian = %d ticks\n\n", single_sum, t_baseline);
+  printf("[-] Baseline (Don luong): Tong = %lld | Thoi gian = %d ticks\n\n",
+         single_sum, t_baseline);
 
   // 2. Chạy lần lượt các cấu hình: 1, 2, 4, 8 workers
   int test_workers[] = {1, 2, 4, 8};
@@ -103,7 +108,8 @@ main(int argc, char *argv[])
     long long multi_sum = 0;
     uint t_multi = run_benchmark(w, &multi_sum);
 
-    printf("-> Workers: %d | Time: %d ticks | Sum: %lld | ", w, t_multi, multi_sum);
+    printf("-> Workers: %d | Time: %d ticks | Sum: %lld | ", w, t_multi,
+           multi_sum);
     if (multi_sum == single_sum) {
       printf("Status: PASS\n");
     } else {

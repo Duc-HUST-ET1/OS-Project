@@ -4,7 +4,7 @@
 #include "user/thread.h"
 
 #define DEFAULT_KILLRACE_ROUNDS 500
-#define MAX_KILLRACE_ROUNDS 2000
+#define MAX_KILLRACE_ROUNDS     2000
 
 static int target_pid;
 static int stop_killer;
@@ -27,8 +27,7 @@ killer_worker(void *arg)
         __atomic_add_fetch(&kill_successes, 1, __ATOMIC_RELAXED);
       else
         __atomic_add_fetch(&kill_rejections, 1, __ATOMIC_RELAXED);
-    }
-    else
+    } else
       pause(0);
   }
   return 0;
@@ -113,9 +112,10 @@ main(int argc, char *argv[])
   printf("killrace: PASS %d concurrent kill/reap and addrspace-reuse rounds\n",
          rounds);
   printf("killrace: PASS clone/join in every reused child address space\n");
-  printf("killrace: METRICS rounds=%d kill_ok=%d kill_rejected=%d elapsed_ticks=%d\n",
-         rounds, __atomic_load_n(&kill_successes, __ATOMIC_RELAXED),
-         __atomic_load_n(&kill_rejections, __ATOMIC_RELAXED), elapsed);
+  printf(
+    "killrace: METRICS rounds=%d kill_ok=%d kill_rejected=%d elapsed_ticks=%d\n",
+    rounds, __atomic_load_n(&kill_successes, __ATOMIC_RELAXED),
+    __atomic_load_n(&kill_rejections, __ATOMIC_RELAXED), elapsed);
   printf("killrace: SUMMARY PASS (2 stress checks)\n");
   exit(0);
 }

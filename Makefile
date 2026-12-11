@@ -209,6 +209,12 @@ check-qemu-version:
 		exit 1; \
 	fi
 
-.PHONY: fmt
+CLANG_FORMAT ?= clang-format-21
+FMT_SOURCES := $(wildcard kernel/*.[ch] user/*.[ch] mkfs/*.c)
+
+.PHONY: fmt fmt-check
 fmt:
-	clang-format -i $(wildcard kernel/*.[ch] user/*.[ch] mkfs/*.c)
+	$(CLANG_FORMAT) -i $(FMT_SOURCES)
+
+fmt-check:
+	$(CLANG_FORMAT) --dry-run --Werror $(FMT_SOURCES)

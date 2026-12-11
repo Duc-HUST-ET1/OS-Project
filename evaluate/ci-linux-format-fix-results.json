@@ -1,0 +1,72 @@
+{
+  "task": "Linux CI formatting fix — CPUS=4",
+  "date": "2026-12-11T17:00:07.112591+07:00",
+  "head": "a8112a2976c457f848ad9d6de4a3b851de28155a",
+  "source_sha256": "73e8f0252e0a10ebd73626f61866f9ebd8e19423e49f15d73c321eaae1f3c796",
+  "source_unchanged": true,
+  "formatter": "clang-format version 21.1.6",
+  "format_only_files": [
+    "kernel/addrspace.c",
+    "kernel/addrspace.h",
+    "kernel/exec.c",
+    "kernel/fs.c",
+    "kernel/kalloc.c",
+    "kernel/log.c",
+    "kernel/memlayout.h",
+    "kernel/proc.c",
+    "kernel/proc.h",
+    "kernel/start.c",
+    "kernel/syscall.c",
+    "kernel/syscall.h",
+    "kernel/trap.c",
+    "kernel/vm.c",
+    "mkfs/mkfs.c",
+    "user/grep.c",
+    "user/joinkillwait.c",
+    "user/killrace.c",
+    "user/leaktest.c",
+    "user/lifecyclecheck.c",
+    "user/parallel_sum.c",
+    "user/sh.c",
+    "user/threadtest.c",
+    "user/user.h"
+  ],
+  "checks": [
+    {
+      "name": "format",
+      "command": "make fmt-check CLANG_FORMAT=/tmp/os-project-clang-format-21.1.6/clang-format",
+      "status": "PASS",
+      "log": "ci-linux-format-fix-format.log",
+      "returncode": 0
+    },
+    {
+      "name": "clean",
+      "command": "make clean",
+      "status": "PASS",
+      "log": "ci-linux-format-fix-clean.log",
+      "returncode": 0
+    },
+    {
+      "name": "build",
+      "command": "make kernel/kernel fs.img CPUS=4",
+      "status": "PASS",
+      "log": "ci-linux-format-fix-build.log",
+      "returncode": 0
+    },
+    {
+      "name": "usertests",
+      "command": "./test-xv6.py usertests",
+      "status": "PASS",
+      "log": "ci-linux-format-fix-usertests.log",
+      "returncode": 0
+    },
+    {
+      "name": "crash",
+      "command": "./test-xv6.py crash",
+      "status": "PASS",
+      "log": "ci-linux-format-fix-crash.log",
+      "returncode": 0
+    }
+  ],
+  "error": null
+}
