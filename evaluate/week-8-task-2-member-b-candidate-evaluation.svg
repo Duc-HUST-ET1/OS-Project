@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="610" viewBox="0 0 1120 610" role="img" aria-labelledby="title desc">
+<title id="title">Week 8 Task 2 Member B candidate evaluation on CPUS=4</title>
+<desc id="desc">Three separate horizontal bar charts show successful kill calls, rejected kill calls, and elapsed xv6 timer ticks for each configured killrace round count. Each measurement is one run, not a race-window hit counter.</desc>
+<rect width="100%" height="100%" fill="#f3f6fa"/>
+<style>text{font-family:Arial,DejaVu Sans,sans-serif;fill:#172b4d}.title{font-size:25px;font-weight:700}.sub{font-size:14px;fill:#4b5f79}.head{font-size:16px;font-weight:700}.axis{font-size:11px;fill:#62748b}.round{font-size:12px;font-weight:700}.value{font-size:14px;font-weight:700}.note{font-size:13px;fill:#4b5f79}.status{font-size:12px;font-weight:700}</style>
+<text x="32" y="45" class="title">Week 8 · Task 2 · Member B</text>
+<text x="32" y="72" class="sub">Trần Anh Đức — 20233337 (Member B) · 2026-12-11T16:37:59.261610+07:00 · CPUS=4 · n=1 per round count</text>
+<text x="32" y="101" class="sub">Candidate HEAD 6c5f69a0e141 + recorded source patch · technical gates: PASS</text>
+<text x="32" y="126" class="note">Code Freeze pending integration, final revision/tag, and report/demo acceptance.</text>
+<rect x="24" y="150" width="348" height="320" rx="12" fill="#ffffff" stroke="#dce4ee"/>
+<text x="41" y="180" class="head">kill() returned 0</text>
+<text x="41" y="201" class="axis">Accepted calls</text>
+<line x1="116" y1="221" x2="116" y2="428" stroke="#e5ebf2"/>
+<text x="116" y="447" text-anchor="middle" class="axis">0</text>
+<line x1="228.5" y1="221" x2="228.5" y2="428" stroke="#e5ebf2"/>
+<text x="228.5" y="447" text-anchor="middle" class="axis">1500</text>
+<line x1="341" y1="221" x2="341" y2="428" stroke="#e5ebf2"/>
+<text x="341" y="447" text-anchor="middle" class="axis">3000</text>
+<text x="39" y="242" class="round">100 rounds</text>
+<rect x="116" y="226" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="116" y="226" width="109.95" height="23" rx="4" fill="#16896b"/>
+<text x="341" y="269" text-anchor="end" class="value">1,466</text>
+<text x="116" y="269" class="status" style="fill:#16896b">PASS</text>
+<text x="39" y="314" class="round">250 rounds</text>
+<rect x="116" y="298" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="116" y="298" width="160.57" height="23" rx="4" fill="#16896b"/>
+<text x="341" y="341" text-anchor="end" class="value">2,141</text>
+<text x="116" y="341" class="status" style="fill:#16896b">PASS</text>
+<text x="39" y="386" class="round">500 rounds</text>
+<rect x="116" y="370" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="116" y="370" width="148.80" height="23" rx="4" fill="#16896b"/>
+<text x="341" y="413" text-anchor="end" class="value">1,984</text>
+<text x="116" y="413" class="status" style="fill:#16896b">PASS</text>
+<rect x="388" y="150" width="348" height="320" rx="12" fill="#ffffff" stroke="#dce4ee"/>
+<text x="405" y="180" class="head">kill() rejected</text>
+<text x="405" y="201" class="axis">Rejected calls (not failures)</text>
+<line x1="480" y1="221" x2="480" y2="428" stroke="#e5ebf2"/>
+<text x="480" y="447" text-anchor="middle" class="axis">0</text>
+<line x1="592.5" y1="221" x2="592.5" y2="428" stroke="#e5ebf2"/>
+<text x="592.5" y="447" text-anchor="middle" class="axis">5000</text>
+<line x1="705" y1="221" x2="705" y2="428" stroke="#e5ebf2"/>
+<text x="705" y="447" text-anchor="middle" class="axis">10000</text>
+<text x="403" y="242" class="round">100 rounds</text>
+<rect x="480" y="226" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="480" y="226" width="40.45" height="23" rx="4" fill="#d78322"/>
+<text x="705" y="269" text-anchor="end" class="value">1,798</text>
+<text x="480" y="269" class="status" style="fill:#16896b">PASS</text>
+<text x="403" y="314" class="round">250 rounds</text>
+<rect x="480" y="298" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="480" y="298" width="101.99" height="23" rx="4" fill="#d78322"/>
+<text x="705" y="341" text-anchor="end" class="value">4,533</text>
+<text x="480" y="341" class="status" style="fill:#16896b">PASS</text>
+<text x="403" y="386" class="round">500 rounds</text>
+<rect x="480" y="370" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="480" y="370" width="204.03" height="23" rx="4" fill="#d78322"/>
+<text x="705" y="413" text-anchor="end" class="value">9,068</text>
+<text x="480" y="413" class="status" style="fill:#16896b">PASS</text>
+<rect x="752" y="150" width="348" height="320" rx="12" fill="#ffffff" stroke="#dce4ee"/>
+<text x="769" y="180" class="head">Elapsed xv6 timer ticks</text>
+<text x="769" y="201" class="axis">Timer ticks (not ms)</text>
+<line x1="844" y1="221" x2="844" y2="428" stroke="#e5ebf2"/>
+<text x="844" y="447" text-anchor="middle" class="axis">0</text>
+<line x1="956.5" y1="221" x2="956.5" y2="428" stroke="#e5ebf2"/>
+<text x="956.5" y="447" text-anchor="middle" class="axis">15</text>
+<line x1="1069" y1="221" x2="1069" y2="428" stroke="#e5ebf2"/>
+<text x="1069" y="447" text-anchor="middle" class="axis">30</text>
+<text x="767" y="242" class="round">100 rounds</text>
+<rect x="844" y="226" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="844" y="226" width="45.00" height="23" rx="4" fill="#6a58b6"/>
+<text x="1069" y="269" text-anchor="end" class="value">6</text>
+<text x="844" y="269" class="status" style="fill:#16896b">PASS</text>
+<text x="767" y="314" class="round">250 rounds</text>
+<rect x="844" y="298" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="844" y="298" width="97.50" height="23" rx="4" fill="#6a58b6"/>
+<text x="1069" y="341" text-anchor="end" class="value">13</text>
+<text x="844" y="341" class="status" style="fill:#16896b">PASS</text>
+<text x="767" y="386" class="round">500 rounds</text>
+<rect x="844" y="370" width="225" height="23" rx="4" fill="#eff3f8"/>
+<rect x="844" y="370" width="210.00" height="23" rx="4" fill="#6a58b6"/>
+<text x="1069" y="413" text-anchor="end" class="value">28</text>
+<text x="844" y="413" class="status" style="fill:#16896b">PASS</text>
+<text x="32" y="504" class="note">Each panel uses its own scale. One observation per setting cannot establish a performance trend or confidence interval.</text>
+<text x="32" y="524" class="note">Kill call counts measure workload activity. No counter records hits in the narrow PID lookup/reuse race window.</text>
+<text x="32" y="544" class="note">PASS records the test assertions observed in this session; it does not prove the absence of races. Raw evidence is linked in the Markdown report.</text>
+</svg>
