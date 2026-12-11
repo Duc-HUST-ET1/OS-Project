@@ -8,8 +8,7 @@
 #include "elf.h"
 #include "addrspace.h"
 
-static int
-loadseg(pde_t *, uint64, struct inode *, uint, uint);
+static int loadseg(pde_t *, uint64, struct inode *, uint, uint);
 
 // map ELF permissions to PTE permission bits.
 int
@@ -86,7 +85,7 @@ kexec(char *path, char **argv)
   pagetable = proc_pagetable(p);
   p->trapframe_va = saved_tf_va;
   if (pagetable == 0)
-  goto bad;
+    goto bad;
 
   // Load program into memory.
   for (i = 0, off = elf.phoff; i < elf.phnum; i++, off += sizeof(ph)) {

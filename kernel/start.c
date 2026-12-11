@@ -4,10 +4,8 @@
 #include "riscv.h"
 #include "defs.h"
 
-void
-main();
-void
-timerinit();
+void main();
+void timerinit();
 
 // entry.S needs one stack per CPU.
 __attribute__((aligned(16))) char stack0[4096 * NCPU];

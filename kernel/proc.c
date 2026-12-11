@@ -16,12 +16,9 @@ struct proc *initproc;
 int nextpid = 1;
 struct spinlock pid_lock;
 
-extern void
-forkret(void);
-static void
-freeproc(struct proc *p);
-static struct proc *
-allocproc(void);
+extern void forkret(void);
+static void freeproc(struct proc *p);
+static struct proc *allocproc(void);
 
 extern char trampoline[]; // trampoline.S
 
@@ -30,7 +27,6 @@ extern char trampoline[]; // trampoline.S
 // memory model when using p->parent.
 // must be acquired before any p->lock.
 struct spinlock wait_lock;
-
 
 // Allocate a page for each process's kernel stack.
 // Map it high in memory, followed by an invalid
@@ -130,12 +126,10 @@ kthread_create(uint64 entry, uint64 stack, uint64 tls)
       stack > parent->sz - 2 * sizeof(uint64) || entry >= parent->sz)
     goto fail_group;
   pte = walk(parent->pagetable, entry, 0);
-  if (pte == 0 || (*pte & (PTE_V | PTE_U | PTE_X)) !=
-                      (PTE_V | PTE_U | PTE_X))
+  if (pte == 0 || (*pte & (PTE_V | PTE_U | PTE_X)) != (PTE_V | PTE_U | PTE_X))
     goto fail_group;
   pte = walk(parent->pagetable, stack, 0);
-  if (pte == 0 || (*pte & (PTE_V | PTE_U | PTE_W)) !=
-                      (PTE_V | PTE_U | PTE_W))
+  if (pte == 0 || (*pte & (PTE_V | PTE_U | PTE_W)) != (PTE_V | PTE_U | PTE_W))
     goto fail_group;
 
   acquire(&parent->as->lock);
@@ -146,14 +140,12 @@ kthread_create(uint64 entry, uint64 stack, uint64 tls)
     goto fail_group;
   }
   pte = walk(parent->as->pagetable, entry, 0);
-  if (pte == 0 || (*pte & (PTE_V | PTE_U | PTE_X)) !=
-                      (PTE_V | PTE_U | PTE_X)) {
+  if (pte == 0 || (*pte & (PTE_V | PTE_U | PTE_X)) != (PTE_V | PTE_U | PTE_X)) {
     release(&parent->as->lock);
     goto fail_group;
   }
   pte = walk(parent->as->pagetable, stack, 0);
-  if (pte == 0 || (*pte & (PTE_V | PTE_U | PTE_W)) !=
-                      (PTE_V | PTE_U | PTE_W)) {
+  if (pte == 0 || (*pte & (PTE_V | PTE_U | PTE_W)) != (PTE_V | PTE_U | PTE_W)) {
     release(&parent->as->lock);
     goto fail_group;
   }
@@ -257,15 +249,14 @@ kthread_join(int tid, uint64 retval_addr)
     found = 0;
     for (np = proc; np < &proc[NPROC]; np++) {
       acquire(&np->lock);
-      if (np->pid == tid && np->tgid == p->tgid && np->is_thread &&
-          np != p) {
+      if (np->pid == tid && np->tgid == p->tgid && np->is_thread && np != p) {
         found = 1;
         target = np;
         if (np->state == ZOMBIE) {
           retval = np->xstate64;
           if (retval_addr != 0 &&
-              as_copyout(p->as, retval_addr, (char *)&retval,
-                         sizeof(retval)) < 0) {
+              as_copyout(p->as, retval_addr, (char *)&retval, sizeof(retval)) <
+                0) {
             release(&np->lock);
             release(&wait_lock);
             return -1;
@@ -587,8 +578,7 @@ request_group_exit(int tgid, struct addrspace *as)
 
   for (struct proc *tp = proc; tp < &proc[NPROC]; tp++) {
     acquire(&tp->lock);
-    if (tp->state != UNUSED && tp->tgid == tgid &&
-        tp->state != ZOMBIE) {
+    if (tp->state != UNUSED && tp->tgid == tgid && tp->state != ZOMBIE) {
       tp->killed = 1;
       if (tp->state == SLEEPING)
         tp->state = RUNNABLE;
@@ -638,8 +628,8 @@ kexit(int status)
         if (tp == p)
           continue;
         acquire(&tp->lock);
-        if (tp->tgid == p->tgid && tp->is_thread &&
-            tp->state != UNUSED && tp->state != ZOMBIE) {
+        if (tp->tgid == p->tgid && tp->is_thread && tp->state != UNUSED &&
+            tp->state != ZOMBIE) {
           tp->killed = 1;
           if (tp->state == SLEEPING)
             tp->state = RUNNABLE;
@@ -963,8 +953,7 @@ kkill(int pid)
   // also keeps a reused addrspace slot from receiving a stale kill request.
   acquire(&as->group_lock);
   acquire(&p->lock);
-  if (p->pid == pid && p->tgid == tgid && p->as == as &&
-      p->state != UNUSED) {
+  if (p->pid == pid && p->tgid == tgid && p->as == as && p->state != UNUSED) {
     acquire(&as->lock);
     if (as->valid && as->refcount > 0) {
       as->exiting = 1;

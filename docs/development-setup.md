@@ -59,6 +59,27 @@ For multiprocessing tests:
 make qemu CPUS=4
 ```
 
+## C source formatting
+
+Use **clang-format 21** to match the Linux CI formatter and the options in
+`.clang-format`. On Ubuntu 26.04, install it with
+`sudo apt-get install clang-format-21`.
+
+```bash
+make fmt        # Apply formatting to kernel, user, and mkfs C sources/headers.
+make fmt-check  # Check the same files without changing them; fail on differences.
+```
+
+Both targets default to `clang-format-21`. If the version 21 executable has a
+different name or location, override `CLANG_FORMAT`, for example:
+
+```bash
+make fmt-check CLANG_FORMAT=/path/to/clang-format-21
+```
+
+Run `make fmt-check` before pushing. CI runs this check before building and
+executing the full usertests and filesystem crash recovery tests on `CPUS=4`.
+
 ## Common troubleshooting
 
 ### Toolchain not found

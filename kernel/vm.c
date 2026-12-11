@@ -464,7 +464,7 @@ vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read)
   // Chặn không cho cấp phát trang vật lý đè lên vùng 16 khe Trapframe trở lên
   if (va >= psz || va >= TRAPFRAME)
     return 0;
-    
+
   va = PGROUNDDOWN(va);
   if (ismapped(pagetable, va)) {
     return 0;

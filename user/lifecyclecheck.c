@@ -20,7 +20,7 @@ short_worker(void *arg)
 static void *
 blocked_exec_worker(void *arg)
 {
-  char *argv[] = { "echo", "lifecyclecheck: FAIL exec replaced group", 0 };
+  char *argv[] = {"echo", "lifecyclecheck: FAIL exec replaced group", 0};
   exec_result = exec("echo", argv);
   return (void *)0xabcdef0123456789UL;
 }
@@ -32,7 +32,7 @@ fork_wait_worker(void *arg)
   if (pid < 0)
     return (void *)-1;
   if (pid == 0) {
-    char *argv[] = { "echo", "lifecyclecheck: PASS worker fork child exec", 0 };
+    char *argv[] = {"echo", "lifecyclecheck: PASS worker fork child exec", 0};
     exec("echo", argv);
     exit(31);
   }
@@ -90,10 +90,12 @@ check_kill_group(void)
   }
   int status = 0;
   if (wait(&status) != child || status != -1) {
-    printf("lifecyclecheck: FAIL kill/wait group teardown (status=%d)\n", status);
+    printf("lifecyclecheck: FAIL kill/wait group teardown (status=%d)\n",
+           status);
     exit(1);
   }
-  printf("lifecyclecheck: PASS kill(pid) stopped group and wait reaped leader\n");
+  printf(
+    "lifecyclecheck: PASS kill(pid) stopped group and wait reaped leader\n");
 }
 
 int
@@ -113,8 +115,8 @@ main(int argc, char *argv[])
   printf("lifecyclecheck: PASS wait does not reap thread contexts\n");
 
   uint64 retval = 0;
-  if (thread_join(tid + 1, 0) != -1 || thread_join(tid, (void **)&retval) != tid ||
-      retval != GROUP_RETVAL) {
+  if (thread_join(tid + 1, 0) != -1 ||
+      thread_join(tid, (void **)&retval) != tid || retval != GROUP_RETVAL) {
     printf("lifecyclecheck: FAIL TID-specific join / 64-bit retval\n");
     exit(1);
   }
@@ -140,7 +142,7 @@ main(int argc, char *argv[])
   }
   printf("lifecyclecheck: PASS worker forked, waited for, and exec'd child\n");
 
-  char *missing_argv[] = { "missing-executable", 0 };
+  char *missing_argv[] = {"missing-executable", 0};
   if (exec("missing-executable", missing_argv) != -1) {
     printf("lifecyclecheck: FAIL exec of missing file\n");
     exit(1);
@@ -158,7 +160,8 @@ main(int argc, char *argv[])
     exit(1);
   }
   race_start = 1;
-  char *exec_argv[] = { "echo", "lifecyclecheck: FAIL concurrent exec committed", 0 };
+  char *exec_argv[] = {"echo", "lifecyclecheck: FAIL concurrent exec committed",
+                       0};
   if (exec("echo", exec_argv) != -1) {
     // A successful exec replaces this process image, so reaching here is
     // already a policy failure.
@@ -166,8 +169,8 @@ main(int argc, char *argv[])
     exit(1);
   }
   retval = 0;
-  if (thread_join(tid, (void **)&retval) != tid ||
-      retval != CLONE_ROUNDS || clone_failure != 0) {
+  if (thread_join(tid, (void **)&retval) != tid || retval != CLONE_ROUNDS ||
+      clone_failure != 0) {
     printf("lifecyclecheck: FAIL clone churn after rejected exec\n");
     exit(1);
   }

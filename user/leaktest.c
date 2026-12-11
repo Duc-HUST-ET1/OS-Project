@@ -57,7 +57,8 @@ fork_exec_worker(void *arg)
 
   if (pid == 0) {
     if (round == 0 || round == 19) {
-      char *argv[] = { "echo", "  -> [OK] Worker fork+exec image moi thanh cong!", 0 };
+      char *argv[] = {"echo",
+                      "  -> [OK] Worker fork+exec image moi thanh cong!", 0};
       exec("echo", argv);
       printf("  [FAIL] exec() trong tien trinh con that bai!\n");
       exit(3);
@@ -73,7 +74,8 @@ fork_exec_worker(void *arg)
   int xstate = -1;
   int wpid = wait(&xstate);
   if (wpid != pid || xstate != 0) {
-    printf("  [FAIL] Round %d: wait() loi (wpid=%d, xstate=%d)\n", round, wpid, xstate);
+    printf("  [FAIL] Round %d: wait() loi (wpid=%d, xstate=%d)\n", round, wpid,
+           xstate);
     exit(4);
   }
 
@@ -83,7 +85,8 @@ fork_exec_worker(void *arg)
 static void
 test4_multithread_fork_exec(void)
 {
-  printf("[TEST 4] Kiem tra luong con (tf_slot > 0) goi fork(), exec() & exit() an toan...\n");
+  printf(
+    "[TEST 4] Kiem tra luong con (tf_slot > 0) goi fork(), exec() & exit() an toan...\n");
 
   uint64 *shared_buf = (uint64 *)sbrk(4096);
   if (shared_buf == (uint64 *)-1) {
@@ -95,7 +98,7 @@ test4_multithread_fork_exec(void)
     sibling_alive = 0;
 
     int t_sib = thread_create(sibling_stress_worker, (void *)shared_buf);
-    int t_fe  = thread_create(fork_exec_worker, (void *)(uint64)r);
+    int t_fe = thread_create(fork_exec_worker, (void *)(uint64)r);
 
     if (t_sib < 0 || t_fe < 0) {
       printf("  [FAIL] Round %d: Khong tao duoc worker thread!\n", r);
@@ -108,13 +111,16 @@ test4_multithread_fork_exec(void)
     }
 
     if (!sibling_alive) {
-      printf("  [FAIL] Round %d: Luong anh em bi anh huong khi luong kia fork/exec!\n", r);
+      printf(
+        "  [FAIL] Round %d: Luong anh em bi anh huong khi luong kia fork/exec!\n",
+        r);
       exit(1);
     }
   }
 
   sbrk(-4096);
-  printf("  [PASS] Hoan tat 20 chu ky worker thread goi fork/exec/exit! Khong crash, khong panic.\n\n");
+  printf(
+    "  [PASS] Hoan tat 20 chu ky worker thread goi fork/exec/exit! Khong crash, khong panic.\n\n");
 }
 
 // ============================================================================
@@ -135,7 +141,8 @@ hold_slot_worker(void *arg)
 static void
 test5_slot_exhaustion_and_rollback(void)
 {
-  printf("[TEST 5] Kiem tra tran Trapframe Slot (15 workers + 3 luong vuot nguong) & Rollback...\n");
+  printf(
+    "[TEST 5] Kiem tra tran Trapframe Slot (15 workers + 3 luong vuot nguong) & Rollback...\n");
 
   int fp_after_r1 = 0;
 
@@ -149,7 +156,8 @@ test5_slot_exhaustion_and_rollback(void)
     for (int i = 0; i < 15; i++) {
       tids[i] = thread_create(hold_slot_worker, 0);
       if (tids[i] < 0) {
-        printf("  [FAIL] Round %d: Khong tao duoc worker thu %d!\n", round, i + 1);
+        printf("  [FAIL] Round %d: Khong tao duoc worker thu %d!\n", round,
+               i + 1);
         test5_release = 1;
         exit(1);
       }
@@ -160,7 +168,9 @@ test5_slot_exhaustion_and_rollback(void)
     for (int extra = 0; extra < 3; extra++) {
       int fail_tid = thread_create(hold_slot_worker, 0);
       if (fail_tid >= 0) {
-        printf("  [FAIL] Round %d: Tao luong vuot nguong thu %d lai thanh cong!\n", round, extra + 1);
+        printf(
+          "  [FAIL] Round %d: Tao luong vuot nguong thu %d lai thanh cong!\n",
+          round, extra + 1);
         test5_release = 1;
         exit(1);
       }
@@ -170,7 +180,8 @@ test5_slot_exhaustion_and_rollback(void)
     test5_release = 1;
     for (int i = 0; i < created; i++) {
       if (thread_join(tids[i], 0) < 0) {
-        printf("  [FAIL] Round %d: thread_join that bai o worker %d!\n", round, i);
+        printf("  [FAIL] Round %d: thread_join that bai o worker %d!\n", round,
+               i);
         exit(1);
       }
     }
@@ -178,7 +189,8 @@ test5_slot_exhaustion_and_rollback(void)
     // 4. Xac minh tai su dung duoc slot ngay lap tuc
     int reuse_tid = thread_create(light_worker, (void *)(uint64)1);
     if (reuse_tid < 0 || thread_join(reuse_tid, 0) < 0) {
-      printf("  [FAIL] Round %d: Khong tai su dung duoc slot sau khi tran!\n", round);
+      printf("  [FAIL] Round %d: Khong tai su dung duoc slot sau khi tran!\n",
+             round);
       exit(1);
     }
 
@@ -186,8 +198,9 @@ test5_slot_exhaustion_and_rollback(void)
       fp_after_r1 = (int)freepages();
     } else {
       int fp_after_r2 = (int)freepages();
-      printf("  -> Free pages (Test 5 steady-state): r1 = %d, r2 = %d, diff = %d\n",
-             fp_after_r1, fp_after_r2, fp_after_r2 - fp_after_r1);
+      printf(
+        "  -> Free pages (Test 5 steady-state): r1 = %d, r2 = %d, diff = %d\n",
+        fp_after_r1, fp_after_r2, fp_after_r2 - fp_after_r1);
       if (fp_after_r1 != fp_after_r2) {
         printf("  [FAIL] Ro ri trang vat ly sau rollback (%d trang)!\n",
                fp_after_r1 - fp_after_r2);
@@ -196,7 +209,8 @@ test5_slot_exhaustion_and_rollback(void)
     }
   }
 
-  printf("  [PASS] Tran slot & rollback an toan tuyet doi! Khong ro ri RAM hay slot.\n\n");
+  printf(
+    "  [PASS] Tran slot & rollback an toan tuyet doi! Khong ro ri RAM hay slot.\n\n");
 }
 // ============================================================================
 // [TEST 6 - TUAN 6] Kiem thu tranh chap dong thoi sbrk() + thoat 8 luong cung luc
@@ -226,7 +240,8 @@ concurrent_sbrk_worker(void *arg)
 static void
 test6_concurrent_sbrk_and_exit(void)
 {
-  printf("[TEST 6] Kiem tra tranh chap sbrk() + thoat 8 luong dong thoi (10 dot = 80 luong)...\n");
+  printf(
+    "[TEST 6] Kiem tra tranh chap sbrk() + thoat 8 luong dong thoi (10 dot = 80 luong)...\n");
 
   int fp_before = (int)freepages();
 
@@ -239,7 +254,8 @@ test6_concurrent_sbrk_and_exit(void)
     for (int r = 0; r < 10; r++) {
       int tids[8];
       for (int k = 0; k < 8; k++) {
-        tids[k] = thread_create(concurrent_sbrk_worker, (void *)(uint64)(r * 8 + k + 1));
+        tids[k] = thread_create(concurrent_sbrk_worker,
+                                (void *)(uint64)(r * 8 + k + 1));
         if (tids[k] < 0) {
           printf("  [FAIL] Dot %d: thread_create that bai o luong %d!\n", r, k);
           exit(1);
@@ -266,11 +282,13 @@ test6_concurrent_sbrk_and_exit(void)
   printf("  -> Free pages (Test 6): before = %d, after = %d, diff = %d\n",
          fp_before, fp_after, fp_after - fp_before);
   if (fp_before != fp_after) {
-    printf("  [FAIL] Ro ri %d trang vat ly sau Test 6!\n", fp_before - fp_after);
+    printf("  [FAIL] Ro ri %d trang vat ly sau Test 6!\n",
+           fp_before - fp_after);
     exit(1);
   }
 
-  printf("  [PASS] 80 luong sbrk() & exit() dong thoi an toan tuyet doi! Khong race, khong leak.\n\n");
+  printf(
+    "  [PASS] 80 luong sbrk() & exit() dong thoi an toan tuyet doi! Khong race, khong leak.\n\n");
 }
 
 // ============================================================================
@@ -294,7 +312,8 @@ kill_target_worker(void *arg)
 static void
 test7_group_kill_memory_reclaim(void)
 {
-  printf("[TEST 7] Kiem tra group kill() tren nhom 6 luong dang dung Heap (15 chu ky)...\n");
+  printf(
+    "[TEST 7] Kiem tra group kill() tren nhom 6 luong dang dung Heap (15 chu ky)...\n");
 
   int fp_before = (int)freepages();
 
@@ -324,7 +343,8 @@ test7_group_kill_memory_reclaim(void)
     }
     int status = 0;
     if (wait(&status) != pid) {
-      printf("  [FAIL] Round %d: wait() khong thu hoi dung leader pid=%d!\n", r, pid);
+      printf("  [FAIL] Round %d: wait() khong thu hoi dung leader pid=%d!\n", r,
+             pid);
       exit(1);
     }
   }
@@ -333,11 +353,13 @@ test7_group_kill_memory_reclaim(void)
   printf("  -> Free pages (Test 7): before = %d, after = %d, diff = %d\n",
          fp_before, fp_after, fp_after - fp_before);
   if (fp_before != fp_after) {
-    printf("  [FAIL] Ro ri %d trang vat ly sau group kill()!\n", fp_before - fp_after);
+    printf("  [FAIL] Ro ri %d trang vat ly sau group kill()!\n",
+           fp_before - fp_after);
     exit(1);
   }
 
-  printf("  [PASS] 15 chu ky group kill() thu hoi sach 100%% RAM, khong double-free/deadlock!\n\n");
+  printf(
+    "  [PASS] 15 chu ky group kill() thu hoi sach 100%% RAM, khong double-free/deadlock!\n\n");
 }
 
 static void
@@ -346,7 +368,8 @@ run_all_tests(void)
   mutex_init(&counter_lock);
 
   // TEST 1: 1,000-cycle sequential clone/join (Trapframe slot reuse)
-  printf("[TEST 1] Kiem tra 1000 chu ky clone/join lien tiep (Tai su dung 15 Trapframe Slots)...\n");
+  printf(
+    "[TEST 1] Kiem tra 1000 chu ky clone/join lien tiep (Tai su dung 15 Trapframe Slots)...\n");
   shared_counter = 0;
 
   for (int i = 0; i < SEQ_CYCLES; i++) {
@@ -369,11 +392,13 @@ run_all_tests(void)
            shared_counter, SEQ_CYCLES);
     exit(1);
   }
-  printf("  [PASS] Hoan tat 1000 chu ky! Khong ro ri Trapframe slot hay trang vat ly.\n\n");
+  printf(
+    "  [PASS] Hoan tat 1000 chu ky! Khong ro ri Trapframe slot hay trang vat ly.\n\n");
 
   // TEST 2: Concurrent batch clone/join (50 rounds x 8 threads = 400 threads)
-  printf("[TEST 2] Kiem tra dong bo as->refcount da luong (%d dot x %d threads = %d threads)...\n",
-         BATCH_ROUNDS, BATCH_SIZE, BATCH_ROUNDS * BATCH_SIZE);
+  printf(
+    "[TEST 2] Kiem tra dong bo as->refcount da luong (%d dot x %d threads = %d threads)...\n",
+    BATCH_ROUNDS, BATCH_SIZE, BATCH_ROUNDS * BATCH_SIZE);
   shared_counter = 0;
 
   for (int r = 0; r < BATCH_ROUNDS; r++) {
@@ -395,14 +420,17 @@ run_all_tests(void)
 
   int expected = BATCH_ROUNDS * BATCH_SIZE;
   if (shared_counter != expected) {
-    printf("  [FAIL] Sai lech du lieu batch: %d (Ky vong: %d)\n", shared_counter, expected);
+    printf("  [FAIL] Sai lech du lieu batch: %d (Ky vong: %d)\n",
+           shared_counter, expected);
     exit(1);
   }
-  printf("  [PASS] Hoan tat %d luong song song! Co che refcount & as->lock an toan tuyet doi.\n\n",
-         expected);
+  printf(
+    "  [PASS] Hoan tat %d luong song song! Co che refcount & as->lock an toan tuyet doi.\n\n",
+    expected);
 
   // TEST 3: Heap grow & shrink (growproc_lazy) without 'freewalk: leaf'
-  printf("[TEST 3] Kiem tra cap phat & thu hoi dong bo Heap (sbrk +/-) tren Shared Address Space...\n");
+  printf(
+    "[TEST 3] Kiem tra cap phat & thu hoi dong bo Heap (sbrk +/-) tren Shared Address Space...\n");
   char *base = sbrk(4096 * 4);
   if (base == (char *)-1) {
     printf("  [FAIL] Mo rong sbrk that bai!\n");
@@ -415,7 +443,8 @@ run_all_tests(void)
     printf("  [FAIL] Thu hep sbrk that bai!\n");
     exit(1);
   }
-  printf("  [PASS] Mo rong va thu hoi 4 trang Heap thanh cong, khong gay panic freewalk: leaf!\n\n");
+  printf(
+    "  [PASS] Mo rong va thu hoi 4 trang Heap thanh cong, khong gay panic freewalk: leaf!\n\n");
 
   // TEST 4: Worker thread (tf_slot > 0) calling fork(), exec() & exit()
   test4_multithread_fork_exec();

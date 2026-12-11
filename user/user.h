@@ -27,7 +27,7 @@ int uptime(void);
 int sync(void);
 int hello(void);
 int procinfo(void);
-int clone(void(*fcn)(void*), void *arg, void *stack);
+int clone(void (*fcn)(void *), void *arg, void *stack);
 int join(int tid, uint64 *retval);
 void thread_exit_sys(uint64 retval) __attribute__((noreturn));
 uint64 freepages(void);

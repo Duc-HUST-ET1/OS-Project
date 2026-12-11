@@ -1,0 +1,46 @@
+$ ./test-xv6.py crash
+CPUS=4
+Namespace(testrex='crash', q=False)
+Test recovery of log
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_hello user/_procinfo user/_threadtest user/_clonecheck user/_parallel_sum user/_leaktest user/_lifecyclecheck user/_killrace user/_joinkillwait 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1508 blocks have been allocated
+balloc: write bitmap block at sector 46
+kill 742
+recovering tail 0 dst 1844
+recovering tail 1 dst 46
+recovering tail 2 dst 1845
+recovering tail 3 dst 1594
+recovering tail 4 dst 1846
+recovering tail 5 dst 35
+recovering tail 6 dst 1837
+recovering tail 7 dst 1840
+recovering tail 8 dst 1847
+recovering tail 9 dst 1560
+recovering tail 10 dst 1848
+recovering tail 11 dst 1570
+recovering tail 12 dst 1849
+recovering tail 13 dst 1850
+f5             2 38 30000
+OK
+Test recovery of an orphaned file
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_hello user/_procinfo user/_threadtest user/_clonecheck user/_parallel_sum user/_leaktest user/_lifecyclecheck user/_killrace user/_joinkillwait 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1508 blocks have been allocated
+balloc: write bitmap block at sector 46
+wait for kill and reclaim 33
+kill 828
+ireclaim: orphaned inode 33
+OK
+Test recovery of an orphaned file
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_hello user/_procinfo user/_threadtest user/_clonecheck user/_parallel_sum user/_leaktest user/_lifecyclecheck user/_killrace user/_joinkillwait 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1508 blocks have been allocated
+balloc: write bitmap block at sector 46
+wait for kill and reclaim
+kill 913
+ireclaim: orphaned inode 33
+OK

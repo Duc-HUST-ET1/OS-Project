@@ -3,8 +3,8 @@
 #include "user/user.h"
 #include "user/thread.h"
 
-#define JOIN_RESULT 0x76543210abcdef98UL
-#define CHILD_LIFETIME 100
+#define JOIN_RESULT       0x76543210abcdef98UL
+#define CHILD_LIFETIME    100
 #define CONCURRENT_ROUNDS 10
 
 static int wait_ready;
@@ -125,8 +125,10 @@ concurrent_join_kill_wait(void *arg)
 
   printf("joinkillwait: PASS %d concurrent join/kill/wait rounds\n",
          CONCURRENT_ROUNDS);
-  printf("joinkillwait: PASS wait reaped child while join reaped its exact TID and 64-bit retval\n");
-  printf("joinkillwait: PASS kill stopped each child process group including its worker\n");
+  printf(
+    "joinkillwait: PASS wait reaped child while join reaped its exact TID and 64-bit retval\n");
+  printf(
+    "joinkillwait: PASS kill stopped each child process group including its worker\n");
   return (void *)1;
 }
 

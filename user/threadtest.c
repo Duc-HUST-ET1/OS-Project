@@ -6,13 +6,17 @@
 static struct mutex lock;
 static volatile int shared_counter = 0;
 
-void* worker_func(void *arg) {
+void *
+worker_func(void *arg)
+{
   int val = (int)(uint64)arg;
   printf("  [Thread] Running with arg = %d\n", val);
-  return (void*)(uint64)(val * 2);
+  return (void *)(uint64)(val * 2);
 }
 
-void* counter_worker(void *arg) {
+void *
+counter_worker(void *arg)
+{
   (void)arg;
   for (int i = 0; i < 10000; i++) {
     mutex_lock(&lock);
@@ -22,12 +26,16 @@ void* counter_worker(void *arg) {
   return 0;
 }
 
-void* dummy_worker(void *arg) {
+void *
+dummy_worker(void *arg)
+{
   (void)arg;
   return 0;
 }
 
-int main(int argc, char *argv[]) {
+int
+main(int argc, char *argv[])
+{
   (void)argc;
   (void)argv;
   printf("=== BAT DAU KIEM THU USER THREAD & MUTEX ===\n");
@@ -35,10 +43,11 @@ int main(int argc, char *argv[]) {
 
   // TEST 1: Tạo luồng và nhận kết quả
   printf("[TEST 1] Kiem tra tao luong va nhan ket qua tra ve:\n");
-  int tid1 = thread_create(worker_func, (void*)21);
+  int tid1 = thread_create(worker_func, (void *)21);
   void *retval = 0;
   thread_join(tid1, &retval);
-  printf("  -> Thread da join xong: TID = %d, Retval = %d\n", tid1, (int)(uint64)retval);
+  printf("  -> Thread da join xong: TID = %d, Retval = %d\n", tid1,
+         (int)(uint64)retval);
   if ((uint64)retval == 42) {
     printf("[PASS] Test 1 hoan tat!\n\n");
   } else {
@@ -56,7 +65,8 @@ int main(int argc, char *argv[]) {
   for (int i = 0; i < 4; i++) {
     thread_join(tids[i], 0);
   }
-  printf("  -> Gia tri cuoi cung cua shared_counter = %d (Ky vong: 40000)\n", shared_counter);
+  printf("  -> Gia tri cuoi cung cua shared_counter = %d (Ky vong: 40000)\n",
+         shared_counter);
   if (shared_counter == 40000) {
     printf("[PASS] Test 2: Mutex amoswap bao ve tuyet doi chinh xac!\n\n");
   } else {
