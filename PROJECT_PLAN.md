@@ -2,19 +2,70 @@
 
 ## Progress snapshot
 
-**Historical baseline:** integrated `riscv` at merge commit `eb4d94a` (PR #13), 15 Nov 2026. For the latest integrated test and freeze-gate state, see “Week 7 verification snapshot” below.
+**Historical baseline:** integrated `riscv` at merge commit `eb4d94a` (PR #13), 15 Nov 2026. Current Member B candidate results and freeze conditions are in the Week 8 snapshot below; the Week 7 run is preserved as historical evidence.
 
 | Member | Integrated progress on `riscv` | Evidence present | Assessment |
 | --- | --- | --- | --- |
 | A — Đỗ Trọng Nam (20233541) | Shared `addrspace`, per-context trapframe slots, reference counting, shared-page-table growth, worker-thread `fork`/`exec` paths, and cleanup fixes. | `kernel/addrspace.c`, `kernel/addrspace.h`, `kernel/vm.c`, `user/leaktest.c`; leak test covers 1,000 sequential clone/join cycles, 400 threads in batches, heap grow/shrink, and 20 worker fork/exec rounds. | Core implementation is integrated and the leak test passed on CPUS=4. Re-run on the final demo image and review the refcount/cleanup paths. |
-| B — Trần Anh Đức (20233337) | Kernel thread create/exit/join; exact-TID join with 64-bit retval; process-group kill/exit; wait/thread separation; worker-context fork policy; exec rejection with live siblings; group lock for clone/exec/exit admission. | `kernel/proc.c`, `kernel/exec.c`, lifecycle gate in `kernel/addrspace.*`, syscall files, `user/clonecheck.c`, `user/lifecyclecheck.c`; Week 7 evidence below. | Core R3/R4 implementation integrated. Week 7 targeted tests pass; Member A lock/reap cross-review sign-off remains pending. |
+| B — Trần Anh Đức (20233337) | Kernel thread create/exit/join; exact-TID join with 64-bit retval; process-group kill/exit; wait/thread separation; worker-context fork policy; exec rejection with live siblings; group lock for clone/exec/exit admission. | `kernel/proc.c`, `kernel/exec.c`, lifecycle gate in `kernel/addrspace.*`, syscall files, `user/clonecheck.c`, `user/lifecyclecheck.c`; Week 8 evidence below. | Core R3/R4 implementation integrated. Member A's lock/reap cross-review is recorded in `b7579dd`, merged by PR #21 (`c8e6408`). See the current candidate gate matrix for post-fix regression status. |
 | C — Đỗ Phương Điệp (20233315) | User thread library and trampoline, atomic mutex, thread functional test, and parallel reduction benchmark for 1/2/4/8 workers. | `user/thread.c`, `user/thread.h`, `user/threadtest.c`, `user/parallel_sum.c`; benchmark matrix reports CPUS=1/4 results, and threadtest covers return value 42 plus the 4 × 10,000 mutex counter. | Prototype and benchmark are integrated. Tick resolution is coarse, so strengthen or repeat timing measurements before treating speedup values as final. |
 
 ### Test ownership note
 
-`threadtest.c` currently contains Test 1 and Test 2. The 1,000-cycle clone/join stress test is in `user/leaktest.c` and belongs to A's address-space/resource-lifetime evidence. Do not attribute that test to `threadtest` or to Member C unless the test source is changed.
+The current `user/threadtest.c` includes three checks: retval 42, a mutex-protected counter of 40,000, and 1,000 create/join cycles. Member A's `user/leaktest.c` independently includes 1,000 clone/join cycles and quantitative resource-lifetime checks. These are distinct tests. Running A/C-owned tests as integration gates does not transfer their implementation credit to Member B.
 
-## Week 7 verification snapshot — 4 Dec 2026
+## Week 8 candidate verification — 11 Dec 2026 (current)
+
+**Owner:** Trần Anh Đức — 20233337 (Member B). Week 8 Task 2 is complete on the recorded local candidate: correct `clonecheck`, record the existing A/B cross-review, rerun the regression gates, and update freeze readiness.
+
+**Tested candidate:** branch `kernel-thread-lifecycle`, HEAD `6c5f69a0e141fb48c87bcaf1b7a77f5d03f83f00` (contains integrated `riscv` merge `cb94421`), plus the working-tree fix to `user/clonecheck.c`. This identifies a tested local candidate, not an already merged final release commit. The exact source patch, source digest, kernel hash and initial filesystem-image hash are saved with the evidence. Build/test source SHA-256: `7f33e7a6c359fb62f2071f6f6a002a5ed33f5967a9a2e787f6b07d367c3ea4c4`; unchanged throughout the run. Tests ran sequentially in one QEMU session on `CPUS=4`, using the same freshly built kernel/filesystem image.
+
+**Source correction:** `clonecheck` now calls `clone(worker, 0, child_sp)` according to `clone(fcn, arg, stack)`. The worker finishes through `thread_exit_sys(0x123456789abcdef0ULL)`; the coordinator calls `join(tid, &retval)` and verifies both the exact TID and the full 64-bit result. Correcting only the argument order would leave the old process-level `exit()`/`wait()` behavior inconsistent with thread semantics. No kernel policy or A/C implementation change was required.
+
+### Cross-review disposition
+
+Member A's review is **RECORDED AND INTEGRATED**, in [memory-management-architecture.md, section 3.1](docs/design/memory-management-architecture.md), commit `b7579dd` by Đỗ Trọng Nam, merged through PR #21 (`c8e6408`). The earlier “A pending” status is resolved for this review scope. It does not constitute a final release/tag approval.
+
+| Reviewed issue / path | Recorded disposition | Week 8 action / supporting gate |
+|---|---|---|
+| `kkill`: lookup-to-group-gate descriptor lifetime and lock order | A confirms `group_lock` → proc lock → addrspace lock and PID/TGID/descriptor revalidation before marking exiting. No unresolved finding is recorded. | Keep the integrated implementation; rerun `killrace` at 100/250/500 rounds. |
+| `kthread_exit`, `join`, `wait`: zombie ownership, trapframe slot and refcount cleanup | A confirms the trapframe/refcount/reap interaction. `thread_exit` publishes ZOMBIE; actual worker resource release occurs at reap via `freeproc` → `as_release`. | Keep `wait_lock` → target proc lock → addrspace cleanup; rerun `joinkillwait`, `lifecyclecheck`, and `leaktest`. |
+| `exec`: reservation, exiting check and image replacement | A confirms revalidation under `group_lock` and the old-image cleanup path. No unresolved finding is recorded. | Retain clone/exec exclusion; `lifecyclecheck` passes rejection, rollback and clone churn checks. |
+| `clonecheck`: test/API mismatch carried from Week 7 | The caller passed a null stack; the old worker/reaper used process operations for a thread. | Fix the test to use the declared ABI and thread exit/join, then check exact TID and 64-bit retval. PASS in this run. |
+
+### Current regression gates
+
+| Gate / command | Result on the recorded candidate, `CPUS=4` | Evidence |
+|---|---|---|
+| `make clean` then `make kernel/kernel fs.img CPUS=4` | PASS | 0 compiler warnings; 0 linker warnings. |
+| `clonecheck` | PASS | Worker TID 4 joined; retval `0x123456789ABCDEF0`. |
+| `joinkillwait` | PASS, 10/10 rounds | Exact-TID join, 64-bit retval, child wait/reap and process-group kill including each worker. |
+| `killrace 100` | PASS, 2 stress checks | 100 rounds; kill_ok=1,466; kill_rejected=1,798; elapsed_ticks=6. |
+| `killrace 250` | PASS, 2 stress checks | 250 rounds; kill_ok=2,141; kill_rejected=4,533; elapsed_ticks=13. |
+| `killrace 500` | PASS, 2 stress checks | 500 rounds; kill_ok=1,984; kill_rejected=9,068; elapsed_ticks=28. |
+| `lifecyclecheck` | PASS, 7/7 policy checks | Includes wait/thread separation, full-width join result, worker fork/wait/exec, exec rollback, clone/exec exclusion and group teardown. |
+| `threadtest` (C-owned integration test) | PASS, 3/3 checks | Retval 42, mutex counter 40,000, and 1,000 create/join cycles. |
+| `leaktest` (A-owned integration test) | PASS, 7/7 checks | Free pages before=32,530; after=32,530; diff=0. |
+| `usertests -q` | PASS | `ALL TESTS PASSED`. |
+| R3/R4 lifecycle regression | PASS on this candidate | Cross-review recorded and all listed technical gates passed. |
+| Code Freeze declaration / final tag | PENDING integration and release record | Commit/merge the fix, identify the immutable final candidate, and align final report/demo evidence with it. |
+
+There is one measurement at each `killrace` level (850 configured rounds in total). These counts show workload activity and successful assertions; rejected kills can be expected after exit/reap. Timer ticks are not milliseconds, and kill counts need not grow monotonically with rounds. There is no race-window hit counter or statistical confidence estimate, so PASS does not prove every possible race interleaving was exercised.
+
+**Saved evidence:** [evaluation, full command output and analysis](evaluate/week-8-task-2-member-b-candidate-evaluation.md), [chart](evaluate/week-8-task-2-member-b-candidate-evaluation.svg), [killrace CSV](evaluate/week-8-task-2-member-b-candidate-killrace.csv), [gate CSV](evaluate/week-8-task-2-member-b-candidate-gates.csv), [structured candidate results](evaluate/week-8-task-2-member-b-candidate-results.json), [build log](evaluate/week-8-task-2-member-b-candidate-build.log), [QEMU log](evaluate/week-8-task-2-member-b-candidate-qemu.log), and [tested source patch](evaluate/week-8-task-2-member-b-candidate-source.patch). Week 6/7 evaluation files remain separate historical runs.
+
+To capture a new run and regenerate this task's table/chart:
+
+```sh
+python3 evaluate/week-8-task-2-member-b-candidate-tests.py --overwrite
+python3 evaluate/week-8-task-2-member-b-candidate-evaluation.py
+```
+
+The first command replaces this task's evidence and runs a clean build plus the entire suite; the second reads the saved measurements and redraws the report without running tests. The capture script requires `pexpect` and the existing RISC-V/QEMU toolchain.
+
+## Week 7 verification snapshot — 4 Dec 2026 (historical)
+
+**Historical snapshot:** the pending cross-review and failed `clonecheck` below describe this earlier run. Member A's subsequent review is recorded in PR #21; see Week 8 for the corrected test and current gate status.
 
 **Base revision:** `be8d181` (`riscv`, merge PR #20), with the uncommitted Member B regression-test change in `user/joinkillwait.c` included in the rebuilt filesystem image. The interactive test run used QEMU `CPUS=4`.
 
@@ -31,7 +82,7 @@ Member B's source-level review is complete. No lock-order inversion or unresolve
 | `kthread_join` / `kwait` | `wait_lock` → target proc lock; reaping then uses the addrspace lock through `freeproc`/`as_release`. Join copies the 64-bit retval before freeing the target slot. | Reap is serialized by `wait_lock`. Non-creator joiners sleep on the target TID slot, which `kthread_exit` wakes. |
 | `kexec` | `group_lock` → addrspace lock for sibling check; releases the gate while loading; reacquires it and revalidates reservation/`exiting` before commit. | No reverse nested order was found in these reviewed paths. Ask A to verify the addrspace replacement and rollback/release side. |
 
-**Member B review disposition:** no code change is indicated by this review. Member A's independent cross-review remains pending and must not be represented as approved.
+**Member B review disposition at this snapshot:** no kernel code change was indicated by this review. A's later independent confirmation appears in `docs/design/memory-management-architecture.md`, section 3.1, commit `b7579dd` (PR #21).
 
 ### Test gate results
 
@@ -52,7 +103,7 @@ Member B's source-level review is complete. No lock-order inversion or unresolve
 
 `killrace` call counts and timer ticks vary with scheduling; rejected calls include stale-PID attempts. The stress test does not count hits on the narrow lookup-to-gate race window and cannot prove every interleaving was exercised. The current run is evidence for the listed workloads only.
 
-### Code Freeze v1.0 entry conditions
+## Code Freeze v1.0 entry conditions — current
 
 The team can mark the code-freeze candidate ready when all of the following are true:
 
@@ -62,7 +113,7 @@ The team can mark the code-freeze candidate ready when all of the following are 
 4. On the same candidate image with `CPUS=4`, `threadtest`, `clonecheck`, `joinkillwait`, `killrace` (100/250/500), `lifecyclecheck`, `leaktest`, and `usertests -q` pass; commands and output are saved.
 5. The final report, test evidence, and demo checklist point to that same candidate revision.
 
-The independent Member B review is complete with no source change indicated. Until Member A's cross-review is recorded and `clonecheck` is corrected and passes on the candidate image, status is **targeted lifecycle gates PASS; Code Freeze readiness PENDING**. `threadtest` and `leaktest` passed on the current integrated image; repeat the full suite on the final candidate revision.
+**Current disposition:** condition 2 is satisfied by A's recorded review; conditions 3 and 4 passed on the precisely identified Week 8 local candidate. Condition 1 remains pending commit/merge of the `clonecheck` fix and identification of the final shared candidate; condition 5 remains pending alignment of the final report/demo with that revision. No freeze tag has been created by this task. After integration, verify the final source against the saved digest/patch; rerun the suite if any source or build input differs. Status: **technical regression gates PASS; formal Code Freeze PENDING**.
 
 ## Original revised project schedule (planning baseline)
 
@@ -73,14 +124,14 @@ The independent Member B review is complete with no source change indicated. Unt
 | 3 | Architecture review and lifecycle/address-space design | Complete |
 | 4 | Integrated kernel lifecycle, shared address space, user library, and first tests | Complete; implementation stage reached about 1–2 weeks ahead of the original Week 6–7 coding schedule |
 | 5 | Midterm checkpoint; demo integrated thread lifecycle and benchmark; capture final CPUS=4 evidence; review coverage matrix | Historical checkpoint; consult the corresponding weekly report |
-| 6 | Stabilization sprint: resolve review findings, rerun A/B/C-owned tests on merged `riscv`, improve benchmark timing confidence | Work carried into Week 7; current gates are in the verification snapshot above |
-| 7 | Target code-freeze candidate; full regression, documentation, and final acceptance review | Candidate not ready yet: Member A cross-review and full freeze suite remain pending |
-| 8 | Buffer for freeze findings, fixes, and final report | Schedule buffer |
+| 6 | Stabilization sprint: resolve review findings, rerun A/B/C-owned tests on merged `riscv`, improve benchmark timing confidence | Historical stabilization; current gates are in the Week 8 snapshot above |
+| 7 | Target code-freeze candidate; full regression, documentation, and final acceptance review | A's cross-review integrated in PR #21; the clonecheck test defect was carried into Week 8 |
+| 8 | Final code corrections, candidate regression and freeze handoff | B's clonecheck correction and full CPUS=4 suite pass; final commit/merge and report/demo revision alignment remain pending |
 | 9 | Official final demo and report | Keep course deadline |
 
 ## Initial implementation workload tracker (historical)
 
-The table below records the original implementation work breakdown. Current Week 7 gate status and remaining owners are recorded in the verification snapshot above; the old “Not started” labels are not the live status.
+The table below records the original implementation work breakdown. Current Week 8 gate status and remaining conditions are recorded above; the old “Not started” labels are not the live status.
 
 | Member | Task ID | Description | Estimated hours | Dependencies | Reviewer | Acceptance criteria | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -111,4 +162,4 @@ The table below records the original implementation work breakdown. Current Week
 
 ## Notes
 
-The original schedule was an initial estimate. Current status is based on code and test artifacts integrated into `riscv` as of merge PR #13, not on planned tasks alone. The Week 5 checkpoint date remains fixed; the team is using the early implementation progress to move stabilization and freeze readiness forward.
+The original schedule was an initial estimate. PR #13 remains the historical implementation baseline; live Member B regression status now comes from the Week 8 candidate identified above, including integrated PRs #21/#22 and the recorded local clonecheck fix. A passing technical suite is distinct from the team's final freeze/commit/tag decision. The remaining final week is reserved for the report, demo preparation and code reading after the final code handoff.

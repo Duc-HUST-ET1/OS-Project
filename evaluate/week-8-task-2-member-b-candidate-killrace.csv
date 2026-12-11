@@ -1,0 +1,4 @@
+task,owner,date,cpus,runs_per_setting,rounds,kill_ok,kill_rejected,elapsed_ticks,status
+"Week 8 Task 2 — Member B candidate regression, CPUS=4",Trần Anh Đức — 20233337 (Member B),2026-12-11T16:37:59.261610+07:00,4,1,100,1466,1798,6,PASS
+"Week 8 Task 2 — Member B candidate regression, CPUS=4",Trần Anh Đức — 20233337 (Member B),2026-12-11T16:37:59.261610+07:00,4,1,250,2141,4533,13,PASS
+"Week 8 Task 2 — Member B candidate regression, CPUS=4",Trần Anh Đức — 20233337 (Member B),2026-12-11T16:37:59.261610+07:00,4,1,500,1984,9068,28,PASS
