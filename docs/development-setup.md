@@ -80,6 +80,41 @@ make fmt-check CLANG_FORMAT=/path/to/clang-format-21
 Run `make fmt-check` before pushing. CI runs this check before building and
 executing the full usertests and filesystem crash recovery tests on `CPUS=4`.
 
+## Filesystem crash recovery checks
+
+```bash
+CPUS=4 ./test-xv6.py crash
+CPUS=4 ./test-xv6.py usertests
+```
+
+The harness waits for the actual xv6 shell before issuing commands. For log
+recovery it runs `logstress --crash`, waits for all six workers to finish their
+initial write and sync, and pauses QEMU to observe a nonempty committed journal
+before killing it. The reboot must report journal replay and list `f5` with the
+expected size of 2,000 bytes. The orphan-file and orphan-directory tests must
+also report inode reclamation. The host reads the journal without modifying it.
+
+The `--crash` workload repeatedly overwrites six 2,000-byte files so the stress
+continues without exhausting the image. The ordinary `logstress file...` mode
+still performs the finite append workload. The write buffer is sized to match
+the actual 2,000-byte writes.
+
+Guest boot/workload/recovery transcripts are saved in
+`evaluate/ci-crash-recovery/<run-id>/`. Set `XV6_TEST_LOG_DIR` to choose a run's
+directory. Errors also print the recent guest output in the CI job log. QEMU is
+terminated and awaited before the next image reset.
+
+To repeat the checks under normal startup, a controlled four-second QEMU startup
+delay, and `CPUS=1`, then generate this fix's table and chart:
+
+```bash
+python3 evaluate/ci-crash-recovery-evaluation.py --run --overwrite
+```
+
+Run one test process at a time against this repository's `fs.img`. Repetition
+confirms the recorded smoke checks; it does not validate the newest unique file
+contents or every possible power-loss point.
+
 ## Common troubleshooting
 
 ### Toolchain not found

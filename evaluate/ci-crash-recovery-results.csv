@@ -1,0 +1,10 @@
+case_id,cpus,startup_delay_seconds,status,returncode,elapsed_seconds,ok_count,checkpoint_blocks,paused_probes,postkill_journal_blocks,recovering_lines,f5_sizes,host_log,guest_transcripts
+cpus4-normal-01,4,0,PASS,0,11.741,3,3,3,3,3,2000,evaluate/ci-crash-recovery-cpus4-normal-01.log,evaluate/ci-crash-recovery/cpus4-normal-01
+cpus4-normal-02,4,0,PASS,0,17.605,3,3,3,3,3,2000,evaluate/ci-crash-recovery-cpus4-normal-02.log,evaluate/ci-crash-recovery/cpus4-normal-02
+cpus4-normal-03,4,0,PASS,0,8.834,3,3,3,3,3,2000,evaluate/ci-crash-recovery-cpus4-normal-03.log,evaluate/ci-crash-recovery/cpus4-normal-03
+cpus4-normal-04,4,0,PASS,0,8.583,3,3,1,3,3,2000,evaluate/ci-crash-recovery-cpus4-normal-04.log,evaluate/ci-crash-recovery/cpus4-normal-04
+cpus4-normal-05,4,0,PASS,0,21.312,3,3,3,3,3,2000,evaluate/ci-crash-recovery-cpus4-normal-05.log,evaluate/ci-crash-recovery/cpus4-normal-05
+cpus4-delay4s-01,4,4,PASS,0,47.548,3,3,3,3,3,2000,evaluate/ci-crash-recovery-cpus4-delay4s-01.log,evaluate/ci-crash-recovery/cpus4-delay4s-01
+cpus4-delay4s-02,4,4,PASS,0,43.836,3,3,5,3,3,2000,evaluate/ci-crash-recovery-cpus4-delay4s-02.log,evaluate/ci-crash-recovery/cpus4-delay4s-02
+cpus1-normal-01,1,0,PASS,0,6.28,3,3,4,3,3,2000,evaluate/ci-crash-recovery-cpus1-normal-01.log,evaluate/ci-crash-recovery/cpus1-normal-01
+cpus1-normal-02,1,0,PASS,0,9.786,3,3,2,3,3,2000,evaluate/ci-crash-recovery-cpus1-normal-02.log,evaluate/ci-crash-recovery/cpus1-normal-02
