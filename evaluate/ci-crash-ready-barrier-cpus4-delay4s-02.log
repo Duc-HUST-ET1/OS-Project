@@ -1,0 +1,58 @@
+Namespace(testrex='crash', q=False)
+Test recovery of log
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_hello user/_procinfo user/_threadtest user/_clonecheck user/_parallel_sum user/_leaktest user/_lifecyclecheck user/_killrace user/_joinkillwait 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1510 blocks have been allocated
+balloc: write bitmap block at sector 46
+$ 
+logstress: INITIALIZED workers=6 bytes=2000
+logstress: SYNCED workers=6 bytes=2000
+logstress: READY workers=6 bytes=2000
+Crash checkpoint: committed_blocks=11, paused_probes=214
+kill 1580
+Journal after kill: committed_blocks=11
+Guest transcript: evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/log-01-before-crash.log
+$ 
+recovering tail 0 dst 1510
+recovering tail 1 dst 1511
+recovering tail 2 dst 35
+recovering tail 3 dst 1514
+recovering tail 4 dst 1515
+recovering tail 5 dst 1512
+recovering tail 6 dst 1513
+recovering tail 7 dst 1516
+recovering tail 8 dst 1517
+recovering tail 9 dst 1520
+recovering tail 10 dst 1521
+f5             2 38 2000
+Guest transcript: evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/log-01-reboot.log
+OK
+Test recovery of an orphaned file
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_hello user/_procinfo user/_threadtest user/_clonecheck user/_parallel_sum user/_leaktest user/_lifecyclecheck user/_killrace user/_joinkillwait 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1510 blocks have been allocated
+balloc: write bitmap block at sector 46
+$ 
+wait for kill and reclaim
+kill 1664
+Guest transcript: evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/forphan-before-crash.log
+$ 
+ireclaim: orphaned inode 33
+Guest transcript: evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/forphan-reboot.log
+OK
+Test recovery of an orphaned file
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_hello user/_procinfo user/_threadtest user/_clonecheck user/_parallel_sum user/_leaktest user/_lifecyclecheck user/_killrace user/_joinkillwait 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1510 blocks have been allocated
+balloc: write bitmap block at sector 46
+$ 
+wait for kill and reclaim
+kill 1748
+Guest transcript: evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/dorphan-before-crash.log
+$ 
+ireclaim: orphaned inode 33
+Guest transcript: evaluate/ci-crash-ready-barrier/cpus4-delay4s-02/dorphan-reboot.log
+OK

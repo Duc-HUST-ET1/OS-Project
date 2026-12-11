@@ -88,8 +88,11 @@ CPUS=4 ./test-xv6.py usertests
 ```
 
 The harness waits for the actual xv6 shell before issuing commands. For log
-recovery it runs `logstress --crash`, waits for all six workers to finish their
-initial write and sync, and pauses QEMU to observe a nonempty committed journal
+recovery it runs `logstress --crash`. After their initial write, all six workers
+wait on a START pipe so the parent can sync without continuous writers. The
+parent reports INITIALIZED, SYNCED, and READY as it collects acknowledgements,
+finishes sync, and releases the workers. All three phases share a 30-second
+startup deadline. The harness then pauses QEMU to observe a nonempty committed journal
 before killing it. The reboot must report journal replay and list `f5` with the
 expected size of 2,000 bytes. The orphan-file and orphan-directory tests must
 also report inode reclamation. The host reads the journal without modifying it.
@@ -104,12 +107,17 @@ Guest boot/workload/recovery transcripts are saved in
 directory. Errors also print the recent guest output in the CI job log. QEMU is
 terminated and awaited before the next image reset.
 
-To repeat the checks under normal startup, a controlled four-second QEMU startup
-delay, and `CPUS=1`, then generate this fix's table and chart:
+To repeat the startup-barrier fix under normal startup, a controlled four-second
+QEMU startup delay, `CPUS=1`, and four guest CPUs sharing one host CPU, then
+generate its table and chart:
 
 ```bash
-python3 evaluate/ci-crash-recovery-evaluation.py --run --overwrite
+python3 evaluate/ci-crash-ready-barrier-evaluation.py --run --overwrite
 ```
+
+The earlier `ci-crash-recovery-evaluation.*` files retain the original nine-run
+measurements. They predate the startup barrier and did not expose the later CI
+READY timeout; use `ci-crash-ready-barrier-*` for the new candidate.
 
 Run one test process at a time against this repository's `fs.img`. Repetition
 confirms the recorded smoke checks; it does not validate the newest unique file

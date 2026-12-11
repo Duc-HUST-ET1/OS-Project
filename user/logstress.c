@@ -17,14 +17,14 @@ main(int argc, char **argv)
   enum { N = 250, SZ = sizeof(buf) };
   int crash_mode = argc > 1 && strcmp(argv[1], "--crash") == 0;
   int first = crash_mode ? 2 : 1;
-  int readyfd[2];
+  int readyfd[2], startfd[2];
 
   if (argc <= first) {
     fprintf(2, "usage: logstress [--crash] file...\n");
     exit(1);
   }
-  if (crash_mode && pipe(readyfd) < 0) {
-    fprintf(2, "logstress: ready pipe failed\n");
+  if (crash_mode && (pipe(readyfd) < 0 || pipe(startfd) < 0)) {
+    fprintf(2, "logstress: startup pipe failed\n");
     exit(1);
   }
 
@@ -35,8 +35,10 @@ main(int argc, char **argv)
       exit(1);
     }
     if (pid1 == 0) {
-      if (crash_mode)
+      if (crash_mode) {
         close(readyfd[0]);
+        close(startfd[1]);
+      }
       fd = open(argv[i], O_CREATE | O_RDWR);
       if (fd < 0) {
         printf("%s: create %s failed\n", argv[0], argv[i]);
@@ -53,14 +55,22 @@ main(int argc, char **argv)
           round++;
           continue;
         }
+        close(fd);
         if (!ready) {
           if (write(readyfd[1], "r", 1) != 1)
             exit(1);
           close(readyfd[1]);
+          // Quiesce every writer until the parent has synced initial data.
+          // Rewriting immediately could keep sync() waiting for a commit.
+          char start;
+          if (read(startfd[0], &start, 1) != 1) {
+            fprintf(2, "logstress: start barrier failed\n");
+            exit(1);
+          }
+          close(startfd[0]);
           ready = 1;
         }
         // Reopening resets the offset: keep writes active without filling fs.img.
-        close(fd);
         fd = open(argv[i], O_RDWR);
         if (fd < 0) {
           fprintf(2, "logstress: reopen %s failed\n", argv[i]);
@@ -73,6 +83,7 @@ main(int argc, char **argv)
   }
   if (crash_mode) {
     close(readyfd[1]);
+    close(startfd[0]);
     char ready;
     for (int i = first; i < argc; i++) {
       if (read(readyfd[0], &ready, 1) != 1) {
@@ -81,7 +92,16 @@ main(int argc, char **argv)
       }
     }
     close(readyfd[0]);
-    sync(); // Persist every file's initial write before the crash checkpoint.
+    printf("logstress: INITIALIZED workers=%d bytes=%d\n", argc - first, SZ);
+    sync(); // All workers are blocked at START, so initial writes can commit.
+    printf("logstress: SYNCED workers=%d bytes=%d\n", argc - first, SZ);
+    for (int i = first; i < argc; i++) {
+      if (write(startfd[1], "s", 1) != 1) {
+        fprintf(2, "logstress: release barrier failed\n");
+        exit(1);
+      }
+    }
+    close(startfd[1]);
     printf("logstress: READY workers=%d bytes=%d\n", argc - first, SZ);
   }
   int xstatus;

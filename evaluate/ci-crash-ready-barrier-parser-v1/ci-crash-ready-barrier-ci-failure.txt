@@ -1,0 +1,26 @@
+Provenance: GitHub Actions output pasted by the user in chat, 2026-12-11.
+Candidate: e5549a1 (current HEAD when investigating; exact remote job URL was not supplied).
+This is supplied CI evidence, not a new local measurement.
+
+31s
+Run ./test-xv6.py crash
+Namespace(testrex='crash', q=False)
+Test recovery of log
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_hello user/_procinfo user/_threadtest user/_clonecheck user/_parallel_sum user/_leaktest user/_lifecyclecheck user/_killrace user/_joinkillwait
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1638 blocks have been allocated
+balloc: write bitmap block at sector 46
+$
+FAIL: match failed ('^logstress: READY workers=6 bytes=2000$',)
+Guest transcript: evaluate/ci-crash-recovery/20261211-104354-4474/log-01-before-crash.log
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 4 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+xv6 kernel is booting
+hart 2 starting
+hart 1 starting
+hart 3 starting
+init: starting sh
+$ logstress --crash f0 f1 f2 f3 f4 f5
+qemu-system-riscv64: terminating on signal 15 from pid 4519 (python3)
+Guest transcript: evaluate/ci-crash-recovery/20261211-104354-4474/log-01-before-crash.log
+Error: Process completed with exit code 1.

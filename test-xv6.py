@@ -178,7 +178,10 @@ def crash_log(attempt):
     q = QEMU(True, label=f"log-{attempt:02d}-before-crash")
     try:
         q.cmd("logstress --crash f0 f1 f2 f3 f4 f5\n")
-        q.monitor(r'^logstress: READY workers=6 bytes=2000$', timeout=30)
+        ready_deadline = time.monotonic() + 30
+        for phase in ("INITIALIZED", "SYNCED", "READY"):
+            q.monitor(rf'^logstress: {phase} workers=6 bytes=2000$',
+                      timeout=max(0, ready_deadline - time.monotonic()))
         pid = q.qemu_pid()
         deadline = time.monotonic() + 15
         probes = 0
