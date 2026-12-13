@@ -38,6 +38,8 @@ Trên hệ thống đa nhân (`CPUS=4`), các luồng cùng nhóm chia sẻ mộ
 
 ```text
 as->group_lock  --->  p->lock  --->  as->lock
+```
+
 ### 3.1. Xác nhận Cross-review các điểm giao với `kkill` & đường `reap` (cùng Member B)
 - **`kkill` ↔ `addrspace`:** `kkill` lấy `group_lock` → `p->lock` → `as->lock` để revalidate PID/TGID/addrspace rồi mới đánh dấu exiting; khớp hoàn toàn với thứ tự `as->group_lock` → `as->lock` trong `kernel/addrspace.c`, không có nguy cơ AB-BA deadlock hay dùng stale `addrspace`.
 - **`kthread_exit` / `wait` / `join` ↔ `trapframe` & `refcount`:** `as_release()` chỉ giải phóng bảng trang khi `as->refcount == 0` (luồng cuối cùng rời đi); trapframe slot của từng worker được unmap và trả về `kfree()` đúng thời điểm thu hồi, không va chạm với `wait_lock` khi `join`/`wait` reap zombie.
@@ -64,7 +66,7 @@ as->group_lock  --->  p->lock  --->  as->lock
 | **Test 6** | 10 đợt × 8 luồng (80 luồng) `sbrk(4096)` + `exit` đồng thời | Tranh chấp cao trên `as->lock`, lazy allocation & `refcount--` (`diff = 0`) | PASS |
 | **Test 7** | 15 chu kỳ `group kill()` lên nhóm 6 luồng đang ghi Heap | `as_release()` thu hồi đúng 1 lần khi bị ngắt giữa chừng (`diff = 0`) | PASS |
 
-### 4.3. Kết quả nghiệm thu Pre-Code-Freeze (`CPUS=4`, commit `be8d181`)
+### 4.3. Kết quả nghiệm thu Pre-Code-Freeze (`CPUS=4`, commit `4d9d57d`)
 - Biên dịch sạch (`make clean && make`): **0 C compiler warnings**.
 - `leaktest`: **PASS 7/7** (`Free pages: before = 32530, after = 32530, diff = 0`).
 - Kiểm thử tích hợp & hồi quy: `joinkillwait` PASS, `killrace 250` PASS, `usertests -q` đạt `ALL TESTS PASSED`.
