@@ -58,8 +58,18 @@ The default upstream xv6 targets remain authoritative. Project-specific targets 
 Host-side scripts are kept separate from xv6 guest programs. The general flow is:
 
 ```bash
-./scripts/run-tests.sh
+CPUS=4 ./test-xv6.py threadrace
+CPUS=4 ./test-xv6.py usertests
+CPUS=4 ./test-xv6.py crash
 ```
+
+Run these commands sequentially from the host terminal; each script invocation
+builds/starts QEMU, runs the guest test and records its result. For the complete
+recorded project regression and table/chart generation, see
+[tests/README.md](tests/README.md) and
+[the threadrace evaluation](evaluate/code-freeze-threadrace-evaluation.md).
+`scripts/run-tests.sh` is the original build-only scaffold, not a full runtime
+test suite.
 
 If a single host-side script launches QEMU, it must handle serial output and report PASS/FAIL explicitly; otherwise, it should be documented as not reliable in the current host environment.
 
@@ -81,11 +91,21 @@ See `docs/design/ownership.md` for the initial ownership model and `PROJECT_PLAN
 
 ## Current implementation status
 
-This repository is currently in the initial project scaffolding phase. The upstream xv6 repository remains intact and buildable as provided, and the project-specific documentation, ownership model, and test planning are being established before kernel implementation begins.
+The kernel-thread, shared address-space, user-library and mutex implementations
+are integrated. The source baseline for **`code-freeze-v1.0`** is commit
+`9c27bddd9723e785a7ce1bfcd741929b78872329` on `riscv` (merge PR #29).
+Its recorded source matches the 18/18 passing local regression cases, and
+Linux/macOS CI passed on that integrated commit.
+
+See the [Code Freeze handoff](docs/releases/code-freeze-v1.0.md) for exact
+source identity, CI links, the demo checklist and known limits. The final
+report, contribution statements, final demo and repeated CPUS=1/4 performance
+evidence remain post-freeze deliverables. Internal library stack allocation is
+serialized; arbitrary direct malloc/free calls are outside the verified scope.
 
 ## Contribution policy
 
-- `main` must remain buildable.
+- `riscv` is the shared integration branch and must remain buildable.
 - Work occurs on feature branches.
 - Every change must be reviewed by a different team member.
 - Generated binaries, object files, logs, and editor settings are not committed.
@@ -94,4 +114,6 @@ This repository is currently in the initial project scaffolding phase. The upstr
 
 The upstream version in this repository is tracked as the official `mit-pdos/xv6-riscv` branch `riscv` at commit `06aad25`.
 
-This repository does not currently declare a project-specific upstream tag beyond this checked-out official revision. The exact instructor-required tag is not yet known and is left as a placeholder in project planning documents.
+`code-freeze-v1.0` identifies this project's frozen source. The instructor-required
+upstream baseline tag remains unspecified; the upstream commit above is
+preserved for provenance.
