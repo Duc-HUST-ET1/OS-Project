@@ -1,0 +1,19 @@
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 4 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+hart 1 starting
+hart 3 starting
+hart 2 starting
+init: starting sh
+$ threadrace 100
+threadrace: BEGIN creators=4 rounds=100
+threadrace: PASS concurrent creators and joins
+threadrace: PASS live stack probes separated and canaries intact
+threadrace: PASS exact TIDs and 64-bit return values
+threadrace: PASS allocator reusable after stress
+threadrace: PASS scenario process exited status=0
+threadrace: PASS physical pages restored after process exit
+threadrace: METRICS creators=4 rounds=100 created=436 joined=436 peak_api=4 mixed_observations=401 stack_checks=400 pages_before=32531 pages_after=32531
+threadrace: SUMMARY PASS (6 checks)
+qemu-system-riscv64: terminating on signal 15 from pid 26529 (make)
