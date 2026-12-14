@@ -20,7 +20,7 @@ static struct {
   void *retval;       // Lưu giá trị trả về
 } thread_table[MAX_USER_THREADS];
 
-// Mutex bảo vệ bảng thread nội bộ
+// Mutex bảo vệ bảng thread nội bộ và tuần tự hóa cấp phát/thu hồi heap
 static struct mutex table_lock = {0};
 
 // =========================================================================
@@ -74,42 +74,58 @@ thread_trampoline(void *arg)
 int
 thread_create(void *(*start_routine)(void *), void *arg)
 {
-  // 1. Cấp phát stack trên Heap
-  void *stack_bottom = malloc(THREAD_STACK_SIZE);
-  if (stack_bottom == 0)
-    return -1;
+  // Bảo vệ toàn bộ quá trình cấp phát stack và đăng ký slot dưới table_lock
+  // Ngăn chặn race condition trên danh sách liên kết heap của umalloc.c
+  mutex_lock(&table_lock);
 
-  // 2. Căn chỉnh 16-byte cho RISC-V ABI
+  // 1. Cấp phát stack trên Heap một cách an toàn
+  void *stack_bottom = malloc(THREAD_STACK_SIZE);
+  if (stack_bottom == 0) {
+    mutex_unlock(&table_lock);
+    return -1;
+  }
+
+  // 2. Tìm slot trống trong bảng theo dõi
+  int slot = -1;
+  for (int i = 0; i < MAX_USER_THREADS; i++) {
+    if (thread_table[i].stack_bottom == 0) {
+      slot = i;
+      break;
+    }
+  }
+
+  if (slot < 0) {
+    free(stack_bottom);
+    mutex_unlock(&table_lock);
+    return -1;
+  }
+
+  // 3. Căn chỉnh 16-byte cho RISC-V ABI
   // Stack trong RISC-V mở rộng từ trên xuống (downward growing)
   uint64 sp = (uint64)stack_bottom + THREAD_STACK_SIZE;
   sp = sp & ~((uint64)15);
 
-  // 3. Đặt tham số trampoline lên đỉnh stack
+  // 4. Đặt tham số trampoline lên đỉnh stack
   sp -= sizeof(struct trampoline_args);
   sp = sp & ~((uint64)15); // Tái căn chỉnh 16 bytes
   struct trampoline_args *targs = (struct trampoline_args *)sp;
   targs->routine = start_routine;
   targs->arg = arg;
 
-  // 4. Gọi hàm hệ thống clone
+  // 5. Gọi hàm hệ thống clone
   int tid = clone(thread_trampoline, (void *)targs, (void *)sp);
   if (tid < 0) {
     free(stack_bottom);
+    mutex_unlock(&table_lock);
     return -1;
   }
 
-  // 5. Lưu thông tin vào bảng theo dõi
-  mutex_lock(&table_lock);
-  for (int i = 0; i < MAX_USER_THREADS; i++) {
-    if (thread_table[i].stack_bottom == 0) {
-      thread_table[i].tid = tid;
-      thread_table[i].stack_bottom = stack_bottom;
-      thread_table[i].retval = 0;
-      break;
-    }
-  }
-  mutex_unlock(&table_lock);
+  // 6. Lưu thông tin chính thức vào bảng theo dõi
+  thread_table[slot].tid = tid;
+  thread_table[slot].stack_bottom = stack_bottom;
+  thread_table[slot].retval = 0;
 
+  mutex_unlock(&table_lock);
   return tid;
 }
 
@@ -131,6 +147,7 @@ thread_join(int tid, void **retval)
     return -1;
 
   // Tìm và giải phóng vùng stack đã cấp phát heap tương ứng
+  // free() nằm bên trong table_lock, an toàn với malloc() của thread_create()
   mutex_lock(&table_lock);
   for (int i = 0; i < MAX_USER_THREADS; i++) {
     if (thread_table[i].tid == reaped_tid) {
