@@ -154,6 +154,7 @@ UPROGS=\
 	$U/_hello\
 	$U/_procinfo\
 	$U/_threadtest\
+	$U/_threadrace\
 	$U/_clonecheck\
 	$U/_parallel_sum\
 	$U/_leaktest\

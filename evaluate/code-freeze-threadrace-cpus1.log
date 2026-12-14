@@ -1,0 +1,30 @@
+HEAD: f44842f09f6a1547c2aa77c2e19a82e6e2474d5d
+SOURCE: 1931d2e840c858c5aeae250c0c3973269a1c81b98cb41dcaf0a825301faab555
+$ make qemu CPUS=1
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 1 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+init: starting sh
+$ threadrace 100
+threadrace: BEGIN creators=4 rounds=100
+threadrace: PASS concurrent creators and joins
+threadrace: PASS live stack probes separated and canaries intact
+threadrace: PASS exact TIDs and 64-bit return values
+threadrace: PASS allocator reusable after stress
+threadrace: PASS scenario process exited status=0
+threadrace: PASS physical pages restored after process exit
+threadrace: METRICS creators=4 rounds=100 created=436 joined=436 peak_api=4 mixed_observations=398 stack_checks=400 pages_before=32531 pages_after=32531
+threadrace: SUMMARY PASS (6 checks)
+$ threadrace 100
+threadrace: BEGIN creators=4 rounds=100
+threadrace: PASS concurrent creators and joins
+threadrace: PASS live stack probes separated and canaries intact
+threadrace: PASS exact TIDs and 64-bit return values
+threadrace: PASS allocator reusable after stress
+threadrace: PASS scenario process exited status=0
+threadrace: PASS physical pages restored after process exit
+threadrace: METRICS creators=4 rounds=100 created=436 joined=436 peak_api=4 mixed_observations=398 stack_checks=400 pages_before=32531 pages_after=32531
+threadrace: SUMMARY PASS (6 checks)
+$ QEMU: Terminated
+

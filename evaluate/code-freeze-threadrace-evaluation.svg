@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="830" viewBox="0 0 1000 830">
+<rect width="1000" height="830" fill="#fff"/>
+<g font-family="sans-serif" fill="#182333">
+<text x="32" y="35" font-size="22">Code Freeze threadrace: recorded counts</text>
+<text x="32" y="68" font-size="17">PASS cases — counts, scale 0–5</text>
+<text x="32" y="99" font-size="14">cpus4-100</text>
+<rect x="172" y="82" width="650.0" height="23" fill="#2563a6"/>
+<text x="832.0" y="99" font-size="14">5/5</text>
+<text x="32" y="132" font-size="14">cpus4-500</text>
+<rect x="172" y="115" width="130.0" height="23" fill="#438960"/>
+<text x="312.0" y="132" font-size="14">1/1</text>
+<text x="32" y="165" font-size="14">cpus1-100</text>
+<rect x="172" y="148" width="260.0" height="23" fill="#8a5ca4"/>
+<text x="442.0" y="165" font-size="14">2/2</text>
+<text x="32" y="214" font-size="17">created — counts, scale 0–2180</text>
+<text x="32" y="245" font-size="14">cpus4-100</text>
+<rect x="172" y="228" width="650.0" height="23" fill="#2563a6"/>
+<text x="832.0" y="245" font-size="14">2180</text>
+<text x="32" y="278" font-size="14">cpus4-500</text>
+<rect x="172" y="261" width="607.1" height="23" fill="#438960"/>
+<text x="789.1" y="278" font-size="14">2036</text>
+<text x="32" y="311" font-size="14">cpus1-100</text>
+<rect x="172" y="294" width="260.0" height="23" fill="#8a5ca4"/>
+<text x="442.0" y="311" font-size="14">872</text>
+<text x="32" y="360" font-size="17">joined — counts, scale 0–2180</text>
+<text x="32" y="391" font-size="14">cpus4-100</text>
+<rect x="172" y="374" width="650.0" height="23" fill="#2563a6"/>
+<text x="832.0" y="391" font-size="14">2180</text>
+<text x="32" y="424" font-size="14">cpus4-500</text>
+<rect x="172" y="407" width="607.1" height="23" fill="#438960"/>
+<text x="789.1" y="424" font-size="14">2036</text>
+<text x="32" y="457" font-size="14">cpus1-100</text>
+<rect x="172" y="440" width="260.0" height="23" fill="#8a5ca4"/>
+<text x="442.0" y="457" font-size="14">872</text>
+<text x="32" y="506" font-size="17">stack_checks — counts, scale 0–2000</text>
+<text x="32" y="537" font-size="14">cpus4-100</text>
+<rect x="172" y="520" width="650.0" height="23" fill="#2563a6"/>
+<text x="832.0" y="537" font-size="14">2000</text>
+<text x="32" y="570" font-size="14">cpus4-500</text>
+<rect x="172" y="553" width="650.0" height="23" fill="#438960"/>
+<text x="832.0" y="570" font-size="14">2000</text>
+<text x="32" y="603" font-size="14">cpus1-100</text>
+<rect x="172" y="586" width="260.0" height="23" fill="#8a5ca4"/>
+<text x="442.0" y="603" font-size="14">800</text>
+<text x="32" y="652" font-size="17">mixed_observations — counts, scale 0–1998</text>
+<text x="32" y="683" font-size="14">cpus4-100</text>
+<rect x="172" y="666" width="647.7" height="23" fill="#2563a6"/>
+<text x="829.7" y="683" font-size="14">1991</text>
+<text x="32" y="716" font-size="14">cpus4-500</text>
+<rect x="172" y="699" width="650.0" height="23" fill="#438960"/>
+<text x="832.0" y="716" font-size="14">1998</text>
+<text x="32" y="749" font-size="14">cpus1-100</text>
+<rect x="172" y="732" width="259.0" height="23" fill="#8a5ca4"/>
+<text x="441.0" y="749" font-size="14">796</text>
+<text x="32" y="813" font-size="13">Metric bars sum the runs in each profile. Counts do not estimate race probability or prove absence of races.</text>
+</g></svg>

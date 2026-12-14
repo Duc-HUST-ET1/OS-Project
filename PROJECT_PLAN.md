@@ -2,19 +2,78 @@
 
 ## Progress snapshot
 
-**Historical baseline:** integrated `riscv` at merge commit `eb4d94a` (PR #13), 15 Nov 2026. Current Member B candidate results and freeze conditions are in the Week 8 snapshot below; the Week 7 run is preserved as historical evidence.
+**Historical baseline:** integrated `riscv` at merge commit `eb4d94a` (PR #13), 15 Nov 2026. The current local Code Freeze candidate is recorded below (14 Dec); Week 8 and Week 7 results are preserved as historical evidence.
 
 | Member | Integrated progress on `riscv` | Evidence present | Assessment |
 | --- | --- | --- | --- |
-| A — Đỗ Trọng Nam (20233541) | Shared `addrspace`, per-context trapframe slots, reference counting, shared-page-table growth, worker-thread `fork`/`exec` paths, and cleanup fixes. | `kernel/addrspace.c`, `kernel/addrspace.h`, `kernel/vm.c`, `user/leaktest.c`; leak test covers 1,000 sequential clone/join cycles, 400 threads in batches, heap grow/shrink, and 20 worker fork/exec rounds. | Core implementation is integrated and the leak test passed on CPUS=4. Re-run on the final demo image and review the refcount/cleanup paths. |
-| B — Trần Anh Đức (20233337) | Kernel thread create/exit/join; exact-TID join with 64-bit retval; process-group kill/exit; wait/thread separation; worker-context fork policy; exec rejection with live siblings; group lock for clone/exec/exit admission. | `kernel/proc.c`, `kernel/exec.c`, lifecycle gate in `kernel/addrspace.*`, syscall files, `user/clonecheck.c`, `user/lifecyclecheck.c`; Week 8 evidence below. | Core R3/R4 implementation integrated. Member A's lock/reap cross-review is recorded in `b7579dd`, merged by PR #21 (`c8e6408`). See the current candidate gate matrix for post-fix regression status. |
-| C — Đỗ Phương Điệp (20233315) | User thread library and trampoline, atomic mutex, thread functional test, and parallel reduction benchmark for 1/2/4/8 workers. | `user/thread.c`, `user/thread.h`, `user/threadtest.c`, `user/parallel_sum.c`; benchmark matrix reports CPUS=1/4 results, and threadtest covers return value 42 plus the 4 × 10,000 mutex counter. | Prototype and benchmark are integrated. Tick resolution is coarse, so strengthen or repeat timing measurements before treating speedup values as final. |
+| A — Đỗ Trọng Nam (20233541) | Shared `addrspace`, per-context trapframe slots, reference counting, shared-page-table growth, worker-thread `fork`/`exec` paths, and cleanup fixes. | `kernel/addrspace.c`, `kernel/addrspace.h`, `kernel/vm.c`, `user/leaktest.c`; leak test covers 1,000 sequential clone/join cycles, 400 threads in batches, heap grow/shrink, and 20 worker fork/exec rounds. | Core implementation and cross-review integrated. All seven leak checks pass on the 14 Dec local candidate; final revision handoff is recorded below. |
+| B — Trần Anh Đức (20233337) | Kernel thread create/exit/join; exact-TID join with 64-bit retval; process-group kill/exit; wait/thread separation; worker-context fork policy; exec rejection with live siblings; group lock for clone/exec/exit admission. | `kernel/proc.c`, `kernel/exec.c`, lifecycle gate in `kernel/addrspace.*`, syscall files, `user/clonecheck.c`, `user/lifecyclecheck.c`, and new `user/threadrace.c` integration regression; current evidence below. | Core R3/R4 implementation integrated. Member A's lock/reap cross-review is recorded in `b7579dd`, merged by PR #21 (`c8e6408`). The 14 Dec local candidate passes the lifecycle suite and concurrent library regression. |
+| C — Đỗ Phương Điệp (20233315) | User thread library and trampoline, atomic mutex, thread functional test, parallel reduction benchmark for 1/2/4/8 workers, and PR #28 library-stack allocator locking. | `user/thread.c`, `user/thread.h`, `user/threadtest.c`, `user/parallel_sum.c`; saved repeated benchmark results identify CPUS=4. The new integration regression exercises concurrent callers of C's library. | Implementation integrated; threadtest, parallel-sum correctness and concurrent library checks pass on the local candidate. Supply the repeated CPUS=1 performance evidence required by the benchmark plan before final performance claims. |
 
 ### Test ownership note
 
 The current `user/threadtest.c` includes three checks: retval 42, a mutex-protected counter of 40,000, and 1,000 create/join cycles. Member A's `user/leaktest.c` independently includes 1,000 clone/join cycles and quantitative resource-lifetime checks. These are distinct tests. Running A/C-owned tests as integration gates does not transfer their implementation credit to Member B.
 
-## Week 8 candidate verification — 11 Dec 2026 (current)
+## Code Freeze candidate verification — 14 Dec 2026 (current)
+
+**Owner:** Trần Anh Đức — 20233337 (Member B; integration regression and evidence).
+Member C retains implementation credit for the user library, mutex, and PR #28
+allocator fix; Member A's recorded lock/reap cross-review remains integrated.
+
+**Integrated baseline:** `f44842f09f6a1547c2aa77c2e19a82e6e2474d5d`
+(merge PR #28). The earlier `clonecheck` and crash-harness fixes are already
+merged. The tested local candidate adds `user/threadrace.c`, its build/CI entry,
+and the new evaluation runner to that baseline. Its source SHA-256 is
+`1931d2e840c858c5aeae250c0c3973269a1c81b98cb41dcaf0a825301faab555`;
+the recorded source manifest and HEAD were unchanged throughout the run.
+The patch includes the new files. This is a working-tree candidate, not a
+published freeze tag.
+
+**PR #28 disposition:** the original race between library-internal stack
+allocation and reclamation is addressed by one `table_lock` covering malloc,
+slot selection, clone/registration, and rollback, together with the existing
+locked join cleanup. Blocking kernel join remains outside that lock. The new
+regression exercises concurrent callers without test-side heap allocation.
+Arbitrary direct malloc/free calls remain outside this verified library scope;
+the underlying allocator has no global lock.
+
+### Recorded technical gates
+
+| Gate | Result on the recorded local candidate | Evidence |
+|---|---|---|
+| Clean kernel/filesystem build | PASS; 0 compiler/linker warnings | One clean build before both CPU profiles. |
+| `threadrace 100`, CPUS=4 | PASS, 5/5 runs | Each run: 436 creates/joins, 400 stack canary checks, physical pages restored. |
+| `threadrace 500`, CPUS=4 | PASS, 1/1 run | 2,036 creates/joins and 2,000 stack canary checks. |
+| `threadrace 100`, CPUS=1 | PASS, 2/2 runs | Supplemental scheduling coverage; API lifetimes can overlap on one CPU. |
+| CPUS=4 integration/regression | PASS, 10/10 commands | `clonecheck`, `joinkillwait`, `killrace` 100/250/500, `lifecyclecheck`, `threadtest`, `leaktest`, `usertests -q`, `parallel_sum`. |
+| New CI regression entry | Added; hosted result pending integration | Linux workflow now runs `./test-xv6.py threadrace`. |
+| Formal Code Freeze / final tag | PENDING integration and release record | Commit/merge this regression and CI entry, record final revision, verify CI, then declare/tag freeze. |
+
+The eight new stress runs contain 5,088 successful creates and exact joins,
+4,800 nested-worker canary checks, and all six assertions pass in every run.
+Every run restores physical pages from 32,531 back to 32,531. `peak_api=4`
+records overlapping invocation lifetimes, including blocked joins; it is not a
+count of simultaneous allocator critical sections. The finite sample does not
+prove that every internal race window was hit or that all races are absent.
+
+**Evidence:** [table, commands and analysis](evaluate/code-freeze-threadrace-evaluation.md),
+[chart](evaluate/code-freeze-threadrace-evaluation.svg),
+[CSV](evaluate/code-freeze-threadrace-results.csv),
+[structured results](evaluate/code-freeze-threadrace-results.json),
+[source manifest](evaluate/code-freeze-threadrace-source-manifest.json), and
+[tested source patch](evaluate/code-freeze-threadrace-source.patch).
+Reproduce with `python3 evaluate/code-freeze-threadrace-evaluation.py --run --overwrite`;
+omit `--run` to render saved evidence. Historical weekly/crash evaluations are
+not overwritten.
+
+**Remaining handoff:** integrate this local candidate, align the final report
+and demo with its immutable revision, and finish the team's freeze/tag record.
+This task's one CPUS=4 `parallel_sum` correctness run does not replace Member C's
+required repeated CPUS=1/4 performance measurements; the missing CPUS=1 benchmark
+evidence noted in the review still needs to be supplied. Final report writing
+and demo preparation continue after code freeze.
+
+## Week 8 candidate verification — 11 Dec 2026 (historical)
 
 **Owner:** Trần Anh Đức — 20233337 (Member B). Week 8 Task 2 is complete on the recorded local candidate: correct `clonecheck`, record the existing A/B cross-review, rerun the regression gates, and update freeze readiness.
 
@@ -33,7 +92,7 @@ Member A's review is **RECORDED AND INTEGRATED**, in [memory-management-architec
 | `exec`: reservation, exiting check and image replacement | A confirms revalidation under `group_lock` and the old-image cleanup path. No unresolved finding is recorded. | Retain clone/exec exclusion; `lifecyclecheck` passes rejection, rollback and clone churn checks. |
 | `clonecheck`: test/API mismatch carried from Week 7 | The caller passed a null stack; the old worker/reaper used process operations for a thread. | Fix the test to use the declared ABI and thread exit/join, then check exact TID and 64-bit retval. PASS in this run. |
 
-### Current regression gates
+### Week 8 regression gates (historical)
 
 | Gate / command | Result on the recorded candidate, `CPUS=4` | Evidence |
 |---|---|---|
@@ -110,10 +169,10 @@ The team can mark the code-freeze candidate ready when all of the following are 
 1. The exact candidate commit is identified and all intended member PRs are merged into the shared integration branch; no unreviewed source changes are present.
 2. Member A completes the lock/reap cross-review with Member B; each finding is either fixed and retested or documented with an agreed disposition.
 3. A clean build completes without unaddressed compiler warnings (or each accepted warning has an owner and disposition recorded).
-4. On the same candidate image with `CPUS=4`, `threadtest`, `clonecheck`, `joinkillwait`, `killrace` (100/250/500), `lifecyclecheck`, `leaktest`, and `usertests -q` pass; commands and output are saved.
+4. On the same candidate image with `CPUS=4`, `threadtest`, `clonecheck`, `joinkillwait`, `killrace` (100/250/500), `lifecyclecheck`, `leaktest`, and `usertests -q` pass; commands and output are saved. The PR #28 library regression additionally requires concurrent `threadrace` coverage at 100/500 rounds, with CPUS=1 as supplemental coverage.
 5. The final report, test evidence, and demo checklist point to that same candidate revision.
 
-**Current disposition:** condition 2 is satisfied by A's recorded review; conditions 3 and 4 passed on the precisely identified Week 8 local candidate. Condition 1 remains pending commit/merge of the `clonecheck` fix and identification of the final shared candidate; condition 5 remains pending alignment of the final report/demo with that revision. No freeze tag has been created by this task. After integration, verify the final source against the saved digest/patch; rerun the suite if any source or build input differs. Status: **technical regression gates PASS; formal Code Freeze PENDING**.
+**Current disposition (14 Dec):** the implementation fixes, including `clonecheck` and Member C's PR #28, are already merged. Condition 2 remains satisfied by A's recorded review. Conditions 3 and 4 pass on the precisely identified local candidate above, including the new concurrent library regression. Condition 1 now awaits integration of this new test/CI entry and the final shared revision record; condition 5 awaits report/demo revision alignment. No freeze tag has been created by this task. After integration, compare runtime/build files with the saved manifest/patch; rerun affected gates if those inputs differ. Status: **technical regression gates PASS on the local candidate; formal Code Freeze PENDING**.
 
 ## Original revised project schedule (planning baseline)
 
@@ -126,7 +185,7 @@ The team can mark the code-freeze candidate ready when all of the following are 
 | 5 | Midterm checkpoint; demo integrated thread lifecycle and benchmark; capture final CPUS=4 evidence; review coverage matrix | Historical checkpoint; consult the corresponding weekly report |
 | 6 | Stabilization sprint: resolve review findings, rerun A/B/C-owned tests on merged `riscv`, improve benchmark timing confidence | Historical stabilization; current gates are in the Week 8 snapshot above |
 | 7 | Target code-freeze candidate; full regression, documentation, and final acceptance review | A's cross-review integrated in PR #21; the clonecheck test defect was carried into Week 8 |
-| 8 | Final code corrections, candidate regression and freeze handoff | B's clonecheck correction and full CPUS=4 suite pass; final commit/merge and report/demo revision alignment remain pending |
+| 8 | Final code corrections, candidate regression and freeze handoff | Implementation fixes integrated through PR #28; the new local threadrace plus lifecycle suite passes. Integrate its test/CI entry, identify the final revision and align report/demo evidence before tagging. |
 | 9 | Official final demo and report | Keep course deadline |
 
 ## Initial implementation workload tracker (historical)

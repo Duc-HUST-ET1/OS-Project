@@ -17,6 +17,8 @@ jobs:
         run: make kernel/kernel fs.img
       - name: Run full usertests on CPUS=4
         run: ./test-xv6.py usertests
+      - name: Run concurrent thread create/join regression on CPUS=4
+        run: ./test-xv6.py threadrace
       - name: Run filesystem crash recovery tests on CPUS=4
         run: ./test-xv6.py crash
 

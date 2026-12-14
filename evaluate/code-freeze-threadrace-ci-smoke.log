@@ -1,0 +1,17 @@
+Namespace(testrex='threadrace', q=False)
+make: 'kernel/kernel' is up to date.
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_hello user/_procinfo user/_threadtest user/_threadrace user/_clonecheck user/_parallel_sum user/_leaktest user/_lifecyclecheck user/_killrace user/_joinkillwait 
+nmeta 47 (boot, super, log blocks 31, inode blocks 13, bitmap blocks 1) blocks 1953 total 2000
+balloc: first 1588 blocks have been allocated
+balloc: write bitmap block at sector 46
+$ 
+threadrace: BEGIN creators=4 rounds=100
+threadrace: PASS concurrent creators and joins
+threadrace: PASS live stack probes separated and canaries intact
+threadrace: PASS exact TIDs and 64-bit return values
+threadrace: PASS allocator reusable after stress
+threadrace: PASS scenario process exited status=0
+threadrace: PASS physical pages restored after process exit
+threadrace: METRICS creators=4 rounds=100 created=436 joined=436 peak_api=4 mixed_observations=398 stack_checks=400 pages_before=32531 pages_after=32531
+threadrace: SUMMARY PASS (6 checks)
+Guest transcript: evaluate/code-freeze-threadrace/ci-smoke/threadrace.log

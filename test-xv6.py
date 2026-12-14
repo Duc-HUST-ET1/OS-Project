@@ -281,6 +281,18 @@ def test_crash():
     test_forphan()
     test_dorphan()
 
+def test_threadrace():
+    q = QEMU(True, label="threadrace")
+    try:
+        q.cmd("threadrace 100\n")
+        q.monitor(r'^threadrace: SUMMARY PASS \(6 checks\)$',
+                  progress=r'^threadrace: (BEGIN|PASS|METRICS)', timeout=180)
+        if q.match(r'^threadrace: FAIL', exit=False):
+            q.error("threadrace reported failure")
+    finally:
+        q.stop()
+        q.save_output()
+
 def test_usertests(test=""):
     timeout = 600
     opt = ""
