@@ -2,7 +2,7 @@
 
 ## Branch and review policy
 
-- `main` must remain buildable at all times.
+- `riscv` is the shared integration branch and must remain buildable at all times.
 - Use feature branches such as:
   - `feature/refcount-pagetable`
   - `feature/kernel-clone-join`

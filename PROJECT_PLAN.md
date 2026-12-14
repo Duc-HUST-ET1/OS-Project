@@ -2,7 +2,7 @@
 
 ## Progress snapshot
 
-**Historical baseline:** integrated `riscv` at merge commit `eb4d94a` (PR #13), 15 Nov 2026. The current local Code Freeze candidate is recorded below (14 Dec); Week 8 and Week 7 results are preserved as historical evidence.
+**Historical baseline:** integrated `riscv` at merge commit `eb4d94a` (PR #13), 15 Nov 2026. The current frozen source is `code-freeze-v1.0` at `9c27bdd` on `riscv`; its 14 Dec handoff is recorded below. Week 8 and Week 7 results remain historical evidence.
 
 | Member | Integrated progress on `riscv` | Evidence present | Assessment |
 | --- | --- | --- | --- |
@@ -14,20 +14,30 @@
 
 The current `user/threadtest.c` includes three checks: retval 42, a mutex-protected counter of 40,000, and 1,000 create/join cycles. Member A's `user/leaktest.c` independently includes 1,000 clone/join cycles and quantitative resource-lifetime checks. These are distinct tests. Running A/C-owned tests as integration gates does not transfer their implementation credit to Member B.
 
-## Code Freeze candidate verification — 14 Dec 2026 (current)
+## Code Freeze v1.0 — 14 Dec 2026 (current)
 
 **Owner:** Trần Anh Đức — 20233337 (Member B; integration regression and evidence).
 Member C retains implementation credit for the user library, mutex, and PR #28
 allocator fix; Member A's recorded lock/reap cross-review remains integrated.
 
-**Integrated baseline:** `f44842f09f6a1547c2aa77c2e19a82e6e2474d5d`
-(merge PR #28). The earlier `clonecheck` and crash-harness fixes are already
-merged. The tested local candidate adds `user/threadrace.c`, its build/CI entry,
-and the new evaluation runner to that baseline. Its source SHA-256 is
+**Frozen integrated revision:** `9c27bddd9723e785a7ce1bfcd741929b78872329`
+(merge PR #29), identified by the annotated tag **`code-freeze-v1.0`**.
+The user requested this source freeze on 14 Dec. All implementation, regression
+and CI changes are already merged; Linux and macOS CI passed on `riscv` at this
+exact commit. The [freeze handoff](docs/releases/code-freeze-v1.0.md) pins the
+source, demo checklist, remaining deliverables and post-freeze change policy.
+
+**Recorded local validation:** the original run used `f44842f` (merge PR #28)
+plus its saved regression/build/CI source patch. Its 92-file source SHA-256 is
 `1931d2e840c858c5aeae250c0c3973269a1c81b98cb41dcaf0a825301faab555`;
-the recorded source manifest and HEAD were unchanged throughout the run.
-The patch includes the new files. This is a working-tree candidate, not a
-published freeze tag.
+the recorded source manifest and HEAD were unchanged during that run. Every
+saved file hash matched the frozen commit after PR #29 merged. Preserve this
+historical identity rather than relabeling the run as a new execution.
+The [freeze input manifest](docs/releases/code-freeze-v1.0-source-manifest.json)
+also records 91 runtime/build/verification inputs with digest
+`271662de6824651f87ba705897c56590047906e207ed68dd99d08472fa33e527`.
+Only non-build `README.md` is excluded so onboarding/report documentation can
+change after the frozen source baseline. `README` remains included in fs.img.
 
 **PR #28 disposition:** the original race between library-internal stack
 allocation and reclamation is addressed by one `table_lock` covering malloc,
@@ -46,8 +56,8 @@ the underlying allocator has no global lock.
 | `threadrace 500`, CPUS=4 | PASS, 1/1 run | 2,036 creates/joins and 2,000 stack canary checks. |
 | `threadrace 100`, CPUS=1 | PASS, 2/2 runs | Supplemental scheduling coverage; API lifetimes can overlap on one CPU. |
 | CPUS=4 integration/regression | PASS, 10/10 commands | `clonecheck`, `joinkillwait`, `killrace` 100/250/500, `lifecyclecheck`, `threadtest`, `leaktest`, `usertests -q`, `parallel_sum`. |
-| New CI regression entry | Added; hosted result pending integration | Linux workflow now runs `./test-xv6.py threadrace`. |
-| Formal Code Freeze / final tag | PENDING integration and release record | Commit/merge this regression and CI entry, record final revision, verify CI, then declare/tag freeze. |
+| Integrated hosted CI | PASS on `9c27bdd` | [riscv run 49325537242](https://github.com/Duc-HUST-ET1/OS-Project/actions/runs/49325537242): Linux format/build, full usertests, threadrace and crash recovery; macOS kernel/image build. |
+| Source Code Freeze | DECLARED: `code-freeze-v1.0` at `9c27bdd` | User-authorized source freeze; documentation handoff is submitted separately for different-member PR review. Final deliverable acceptance remains pending. |
 
 The eight new stress runs contain 5,088 successful creates and exact joins,
 4,800 nested-worker canary checks, and all six assertions pass in every run.
@@ -66,8 +76,10 @@ Reproduce with `python3 evaluate/code-freeze-threadrace-evaluation.py --run --ov
 omit `--run` to render saved evidence. Historical weekly/crash evaluations are
 not overwritten.
 
-**Remaining handoff:** integrate this local candidate, align the final report
-and demo with its immutable revision, and finish the team's freeze/tag record.
+**Remaining handoff:** review/merge this documentation handoff according to
+CONTRIBUTING.md and complete the final report, individual contribution statements
+and demo using the immutable source tag. The source freeze does not assert that
+these final deliverables have already been accepted.
 This task's one CPUS=4 `parallel_sum` correctness run does not replace Member C's
 required repeated CPUS=1/4 performance measurements; the missing CPUS=1 benchmark
 evidence noted in the review still needs to be supplied. Final report writing
@@ -164,15 +176,18 @@ Member B's source-level review is complete. No lock-order inversion or unresolve
 
 ## Code Freeze v1.0 entry conditions — current
 
-The team can mark the code-freeze candidate ready when all of the following are true:
+The source-freeze entry conditions are recorded below. Final report writing and
+demo preparation follow source freeze in the project schedule; condition 5 is
+therefore made explicit as a tag-pinned handoff/checklist, with final deliverable
+acceptance still pending.
 
 1. The exact candidate commit is identified and all intended member PRs are merged into the shared integration branch; no unreviewed source changes are present.
 2. Member A completes the lock/reap cross-review with Member B; each finding is either fixed and retested or documented with an agreed disposition.
 3. A clean build completes without unaddressed compiler warnings (or each accepted warning has an owner and disposition recorded).
 4. On the same candidate image with `CPUS=4`, `threadtest`, `clonecheck`, `joinkillwait`, `killrace` (100/250/500), `lifecyclecheck`, `leaktest`, and `usertests -q` pass; commands and output are saved. The PR #28 library regression additionally requires concurrent `threadrace` coverage at 100/500 rounds, with CPUS=1 as supplemental coverage.
-5. The final report, test evidence, and demo checklist point to that same candidate revision.
+5. The freeze handoff, test evidence and demo checklist identify the frozen revision/tag; the final report and contribution statements must use that identity when completed. This does not mark unfinished final deliverables as accepted.
 
-**Current disposition (14 Dec):** the implementation fixes, including `clonecheck` and Member C's PR #28, are already merged. Condition 2 remains satisfied by A's recorded review. Conditions 3 and 4 pass on the precisely identified local candidate above, including the new concurrent library regression. Condition 1 now awaits integration of this new test/CI entry and the final shared revision record; condition 5 awaits report/demo revision alignment. No freeze tag has been created by this task. After integration, compare runtime/build files with the saved manifest/patch; rerun affected gates if those inputs differ. Status: **technical regression gates PASS on the local candidate; formal Code Freeze PENDING**.
+**Current disposition (14 Dec):** conditions 1–4 are satisfied for source commit `9c27bdd`: intended implementation/test PRs are merged, A's cross-review is recorded, the local gates match the frozen source, and integrated Linux/macOS CI passed. Condition 5 is recorded in the tag-pinned freeze handoff; final report/demo acceptance is a later milestone. The user authorized `code-freeze-v1.0` at that tested commit. This documentation PR retains the different-member review requirement and does not claim new peer approvals. Status: **source Code Freeze declared; final deliverable acceptance pending**. Subsequent implementation fixes require review, affected regression reruns and a new tag; never move this tag.
 
 ## Original revised project schedule (planning baseline)
 
@@ -185,7 +200,7 @@ The team can mark the code-freeze candidate ready when all of the following are 
 | 5 | Midterm checkpoint; demo integrated thread lifecycle and benchmark; capture final CPUS=4 evidence; review coverage matrix | Historical checkpoint; consult the corresponding weekly report |
 | 6 | Stabilization sprint: resolve review findings, rerun A/B/C-owned tests on merged `riscv`, improve benchmark timing confidence | Historical stabilization; current gates are in the Week 8 snapshot above |
 | 7 | Target code-freeze candidate; full regression, documentation, and final acceptance review | A's cross-review integrated in PR #21; the clonecheck test defect was carried into Week 8 |
-| 8 | Final code corrections, candidate regression and freeze handoff | Implementation fixes integrated through PR #28; the new local threadrace plus lifecycle suite passes. Integrate its test/CI entry, identify the final revision and align report/demo evidence before tagging. |
+| 8 | Final code corrections, candidate regression and freeze handoff | PR #29 integrated; source frozen as `code-freeze-v1.0` at `9c27bdd`, with matching local regression and successful Linux/macOS CI. Documentation handoff follows PR review. |
 | 9 | Official final demo and report | Keep course deadline |
 
 ## Initial implementation workload tracker (historical)
