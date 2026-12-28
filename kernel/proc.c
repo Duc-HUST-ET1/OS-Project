@@ -482,8 +482,8 @@ growproc_lazy(int n, uint64 *oldsz)
   uint64 newsz;
   if (n > 0) {
     newsz = sz + (uint64)n;
-    // Cho phép chạm mốc TRAPFRAME, nhưng vượt quá TRAPFRAME (như sbrklazy(1)) thì báo lỗi -1
-    if (newsz < sz || newsz > TRAPFRAME) {
+    // Heap chỉ được chạm tới trapframe thấp nhất đang dùng (TRAPFRAME nếu đơn luồng)
+    if (newsz < sz || newsz > as_heap_limit(p->as)) {
       release(&p->as->lock);
       return -1;
     }
