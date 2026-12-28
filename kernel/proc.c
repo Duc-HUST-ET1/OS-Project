@@ -18,6 +18,7 @@ struct spinlock pid_lock;
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
+void reparent(struct proc *p);
 static struct proc *allocproc(void);
 
 extern char trampoline[]; // trampoline.S
@@ -208,6 +209,9 @@ kthread_exit(uint64 retval)
   p->cwd = 0;
 
   acquire(&wait_lock);
+  // Child processes forked by this thread outlive it. Give them to init, or
+  // nobody could ever wait() for them once this proc slot is freed.
+  reparent(p);
   for (struct proc *tp = proc; tp < &proc[NPROC]; tp++) {
     if (tp->pid == p->tgid && !tp->is_thread && tp->state != UNUSED) {
       leader = tp;
