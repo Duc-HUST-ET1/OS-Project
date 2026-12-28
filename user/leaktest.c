@@ -5,6 +5,8 @@
 
 #include "kernel/types.h"
 #include "kernel/stat.h"
+#include "kernel/riscv.h"
+#include "kernel/memlayout.h"
 #include "user/user.h"
 #include "user/thread.h"
 
@@ -138,6 +140,42 @@ hold_slot_worker(void *arg)
   return 0;
 }
 
+// Heap va trapframe cua worker khong duoc de len nhau. Chay trong tien trinh con;
+// stack cua luong lay tu vung malloc da co san nen khong can sbrk them.
+static void
+heap_trapframe_child(void)
+{
+  // Don luong: heap duoc phep lon toi TRAPFRAME.
+  uint64 top = (uint64)sbrk(0);
+  while (top < TRAPFRAME) {
+    uint64 n = TRAPFRAME - top;
+    if (n > (1 << 30))
+      n = 1 << 30;
+    if (sbrklazy(n) == SBRK_ERROR)
+      exit(1);
+    top += n;
+  }
+
+  // Slot 1 dang nam trong heap: tao luong phai that bai, khong duoc panic.
+  *(volatile char *)(TRAPFRAME - PGSIZE) = 1;
+  test5_release = 0;
+  if (thread_create(hold_slot_worker, 0) >= 0)
+    exit(2);
+
+  // Tra lai dung mot trang: tao duoc luong, va heap khong lan len slot do.
+  if (sbrk(-PGSIZE) == SBRK_ERROR)
+    exit(3);
+  int tid = thread_create(hold_slot_worker, 0);
+  if (tid < 0)
+    exit(4);
+  if (sbrk(1) != SBRK_ERROR || sbrklazy(1) != SBRK_ERROR)
+    exit(5);
+  test5_release = 1;
+  if (thread_join(tid, 0) != tid)
+    exit(6);
+  exit(0);
+}
+
 static void
 test5_slot_exhaustion_and_rollback(void)
 {
@@ -207,6 +245,15 @@ test5_slot_exhaustion_and_rollback(void)
         exit(1);
       }
     }
+  }
+
+  int pid = fork();
+  if (pid == 0)
+    heap_trapframe_child();
+  int status = -1;
+  if (pid < 0 || wait(&status) != pid || status != 0) {
+    printf("  [FAIL] Heap va trapframe de len nhau (buoc %d)!\n", status);
+    exit(1);
   }
 
   printf(
