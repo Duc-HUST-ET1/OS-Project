@@ -45,7 +45,7 @@ void as_release(struct proc *p);
 
 // 2. Thread-safe address-space operations (sbrk, fork, exec, user copy)
 uint64 as_heap_limit(struct addrspace *as);
-int as_grow(struct addrspace *as, int n);
+int as_grow(struct addrspace *as, int n, uint64 *oldsz);
 int as_copy_for_fork(struct addrspace *src_as, struct proc *child_p);
 void as_replace_on_exec(struct proc *p, struct addrspace *new_as);
 int as_copyin(struct addrspace *as, char *dst, uint64 srcva, uint64 len);

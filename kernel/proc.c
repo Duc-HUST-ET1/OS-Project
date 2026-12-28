@@ -461,11 +461,7 @@ growproc(int n, uint64 *oldsz)
   if (p->as == 0)
     return -1;
 
-  acquire(&p->as->lock);
-  *oldsz = p->as->sz;
-  release(&p->as->lock);
-
-  return as_grow(p->as, n);
+  return as_grow(p->as, n, oldsz);
 }
 
 int

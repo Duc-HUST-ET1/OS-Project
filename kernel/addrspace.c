@@ -203,14 +203,17 @@ as_release(struct proc *p)
 }
 
 // 2. Thread-safe eager sbrk / growproc under as->lock
+// Stores the size before the change in *oldsz under the same lock, so that
+// concurrent sbrk() callers never receive the same address.
 int
-as_grow(struct addrspace *as, int n)
+as_grow(struct addrspace *as, int n, uint64 *oldsz)
 {
   if (as == 0)
     return -1;
 
   acquire(&as->lock);
   uint64 sz = as->sz;
+  *oldsz = sz;
 
   if (n > 0) {
     uint64 newsz = sz + (uint64)n;
