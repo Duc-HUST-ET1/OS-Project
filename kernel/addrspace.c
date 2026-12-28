@@ -28,6 +28,19 @@ as_sync_proc_sz(struct addrspace *as, uint64 newsz)
   }
 }
 
+// Highest size the heap may grow to: just below the lowest trapframe in use.
+// A single-threaded process keeps the stock xv6 limit, TRAPFRAME.
+// Must be called with as->lock held.
+uint64
+as_heap_limit(struct addrspace *as)
+{
+  for (int slot = MAX_THREADS_PER_AS - 1; slot > 0; slot--) {
+    if (as->tf_used_bitmap & (1U << slot))
+      return THREAD_TRAPFRAME(slot);
+  }
+  return TRAPFRAME;
+}
+
 // 1. Initialize address-space table at kernel boot
 void
 as_init(void)
@@ -101,6 +114,12 @@ as_retain_for_clone(struct addrspace *as, struct proc *np)
   }
 
   uint64 tf_va = THREAD_TRAPFRAME(slot);
+
+  // The heap may already cover this slot's address (see as_heap_limit()).
+  if (as->sz > tf_va) {
+    release(&as->lock);
+    return -1;
+  }
 
   // Map child thread's physical trapframe at THREAD_TRAPFRAME(slot) in shared pagetable
   if (mappages(as->pagetable, tf_va, PGSIZE, (uint64)(np->trapframe),
@@ -184,19 +203,22 @@ as_release(struct proc *p)
 }
 
 // 2. Thread-safe eager sbrk / growproc under as->lock
+// Stores the size before the change in *oldsz under the same lock, so that
+// concurrent sbrk() callers never receive the same address.
 int
-as_grow(struct addrspace *as, int n)
+as_grow(struct addrspace *as, int n, uint64 *oldsz)
 {
   if (as == 0)
     return -1;
 
   acquire(&as->lock);
   uint64 sz = as->sz;
+  *oldsz = sz;
 
   if (n > 0) {
     uint64 newsz = sz + (uint64)n;
-    // Cho phép newsz chạm đúng mốc TRAPFRAME (trang cuối cùng là TRAPFRAME - PGSIZE)
-    if (newsz < sz || newsz > TRAPFRAME) {
+    // Heap chỉ được chạm tới trapframe thấp nhất đang dùng (TRAPFRAME nếu đơn luồng)
+    if (newsz < sz || newsz > as_heap_limit(as)) {
       release(&as->lock);
       return -1;
     }

@@ -16,7 +16,8 @@ struct proc;
 // Slot k maps to TRAPFRAME - k * PGSIZE, preventing multi-CPU (CPUS=4) collisions.
 #define THREAD_TRAPFRAME(slot) (TRAPFRAME - ((uint64)(slot) * PGSIZE))
 
-// Lowest virtual address reserved for thread trapframes (heap ceiling)
+// Lowest virtual address a thread trapframe can use. The actual heap ceiling
+// depends on the slots in use; see as_heap_limit().
 #define TRAPFRAME_LOWEST_VA THREAD_TRAPFRAME(MAX_THREADS_PER_AS - 1)
 
 // Shared address-space descriptor
@@ -43,7 +44,8 @@ int as_retain_for_clone(struct addrspace *as, struct proc *np);
 void as_release(struct proc *p);
 
 // 2. Thread-safe address-space operations (sbrk, fork, exec, user copy)
-int as_grow(struct addrspace *as, int n);
+uint64 as_heap_limit(struct addrspace *as);
+int as_grow(struct addrspace *as, int n, uint64 *oldsz);
 int as_copy_for_fork(struct addrspace *src_as, struct proc *child_p);
 void as_replace_on_exec(struct proc *p, struct addrspace *new_as);
 int as_copyin(struct addrspace *as, char *dst, uint64 srcva, uint64 len);

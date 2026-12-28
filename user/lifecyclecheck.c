@@ -5,10 +5,14 @@
 
 #define GROUP_RETVAL 0x123456789abcdef0UL
 #define CLONE_ROUNDS 100
+#define REAP_TICKS   50
 
 static volatile int exec_result = 0;
 static volatile int clone_failure = 0;
 static volatile int race_start = 0;
+static int orphan_pid = -1;
+static int hold_fd[2]; // the orphan runs until this pipe is closed
+static int done_fd[2]; // reaches EOF once the orphan has exited
 
 static void *
 short_worker(void *arg)
@@ -41,6 +45,48 @@ fork_wait_worker(void *arg)
   if (wait(&status) != pid || status != 0)
     return (void *)-1;
   return (void *)0x55;
+}
+
+static void *
+fork_only_worker(void *arg)
+{
+  char c;
+  int pid = fork();
+  if (pid == 0) {
+    close(hold_fd[1]);
+    close(done_fd[0]);
+    read(hold_fd[0], &c, 1);
+    exit(0);
+  }
+  orphan_pid = pid;
+  return arg;
+}
+
+// A worker that exits without waiting must leave its child to init.
+static int
+orphan_is_reaped(void)
+{
+  char c;
+  if (pipe(hold_fd) < 0 || pipe(done_fd) < 0)
+    return 0;
+  int tid = thread_create(fork_only_worker, 0);
+  if (tid < 0 || thread_join(tid, 0) != tid || orphan_pid < 0)
+    return 0;
+
+  // The worker is gone; now let its child exit.
+  close(hold_fd[1]);
+  close(done_fd[1]);
+  read(done_fd[0], &c, 1);
+  close(hold_fd[0]);
+  close(done_fd[0]);
+
+  // kill() still finds a zombie, but fails once init has reaped it.
+  for (int i = 0; i < REAP_TICKS; i++) {
+    if (kill(orphan_pid) < 0)
+      return 1;
+    pause(1);
+  }
+  return 0;
 }
 
 static void *
@@ -120,6 +166,11 @@ main(int argc, char *argv[])
     printf("lifecyclecheck: FAIL TID-specific join / 64-bit retval\n");
     exit(1);
   }
+  // The joined thread must not be left behind as a child: wait() would hang.
+  if (wait(0) != -1) {
+    printf("lifecyclecheck: FAIL wait after join\n");
+    exit(1);
+  }
   printf("lifecyclecheck: PASS exact-TID join returned 0x%lx\n", retval);
 
   exec_result = 0;
@@ -138,6 +189,10 @@ main(int argc, char *argv[])
   retval = 0;
   if (thread_join(tid, (void **)&retval) != tid || retval != 0x55) {
     printf("lifecyclecheck: FAIL worker fork/wait/exec policy\n");
+    exit(1);
+  }
+  if (!orphan_is_reaped()) {
+    printf("lifecyclecheck: FAIL init did not reap an exited worker's child\n");
     exit(1);
   }
   printf("lifecyclecheck: PASS worker forked, waited for, and exec'd child\n");

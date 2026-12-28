@@ -18,6 +18,7 @@ struct spinlock pid_lock;
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
+void reparent(struct proc *p);
 static struct proc *allocproc(void);
 
 extern char trampoline[]; // trampoline.S
@@ -208,6 +209,9 @@ kthread_exit(uint64 retval)
   p->cwd = 0;
 
   acquire(&wait_lock);
+  // Child processes forked by this thread outlive it. Give them to init, or
+  // nobody could ever wait() for them once this proc slot is freed.
+  reparent(p);
   for (struct proc *tp = proc; tp < &proc[NPROC]; tp++) {
     if (tp->pid == p->tgid && !tp->is_thread && tp->state != UNUSED) {
       leader = tp;
@@ -261,6 +265,9 @@ kthread_join(int tid, uint64 retval_addr)
             release(&wait_lock);
             return -1;
           }
+          // freeproc() clears is_thread, so a stale parent link would make
+          // kwait() count this free slot as a child process forever.
+          np->parent = 0;
           freeproc(np);
           release(&np->lock);
           release(&wait_lock);
@@ -454,11 +461,7 @@ growproc(int n, uint64 *oldsz)
   if (p->as == 0)
     return -1;
 
-  acquire(&p->as->lock);
-  *oldsz = p->as->sz;
-  release(&p->as->lock);
-
-  return as_grow(p->as, n);
+  return as_grow(p->as, n, oldsz);
 }
 
 int
@@ -475,8 +478,8 @@ growproc_lazy(int n, uint64 *oldsz)
   uint64 newsz;
   if (n > 0) {
     newsz = sz + (uint64)n;
-    // Cho phép chạm mốc TRAPFRAME, nhưng vượt quá TRAPFRAME (như sbrklazy(1)) thì báo lỗi -1
-    if (newsz < sz || newsz > TRAPFRAME) {
+    // Heap chỉ được chạm tới trapframe thấp nhất đang dùng (TRAPFRAME nếu đơn luồng)
+    if (newsz < sz || newsz > as_heap_limit(p->as)) {
       release(&p->as->lock);
       return -1;
     }

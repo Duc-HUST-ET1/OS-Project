@@ -5,6 +5,8 @@
 
 #include "kernel/types.h"
 #include "kernel/stat.h"
+#include "kernel/riscv.h"
+#include "kernel/memlayout.h"
 #include "user/user.h"
 #include "user/thread.h"
 
@@ -138,6 +140,42 @@ hold_slot_worker(void *arg)
   return 0;
 }
 
+// Heap va trapframe cua worker khong duoc de len nhau. Chay trong tien trinh con;
+// stack cua luong lay tu vung malloc da co san nen khong can sbrk them.
+static void
+heap_trapframe_child(void)
+{
+  // Don luong: heap duoc phep lon toi TRAPFRAME.
+  uint64 top = (uint64)sbrk(0);
+  while (top < TRAPFRAME) {
+    uint64 n = TRAPFRAME - top;
+    if (n > (1 << 30))
+      n = 1 << 30;
+    if (sbrklazy(n) == SBRK_ERROR)
+      exit(1);
+    top += n;
+  }
+
+  // Slot 1 dang nam trong heap: tao luong phai that bai, khong duoc panic.
+  *(volatile char *)(TRAPFRAME - PGSIZE) = 1;
+  test5_release = 0;
+  if (thread_create(hold_slot_worker, 0) >= 0)
+    exit(2);
+
+  // Tra lai dung mot trang: tao duoc luong, va heap khong lan len slot do.
+  if (sbrk(-PGSIZE) == SBRK_ERROR)
+    exit(3);
+  int tid = thread_create(hold_slot_worker, 0);
+  if (tid < 0)
+    exit(4);
+  if (sbrk(1) != SBRK_ERROR || sbrklazy(1) != SBRK_ERROR)
+    exit(5);
+  test5_release = 1;
+  if (thread_join(tid, 0) != tid)
+    exit(6);
+  exit(0);
+}
+
 static void
 test5_slot_exhaustion_and_rollback(void)
 {
@@ -209,6 +247,15 @@ test5_slot_exhaustion_and_rollback(void)
     }
   }
 
+  int pid = fork();
+  if (pid == 0)
+    heap_trapframe_child();
+  int status = -1;
+  if (pid < 0 || wait(&status) != pid || status != 0) {
+    printf("  [FAIL] Heap va trapframe de len nhau (buoc %d)!\n", status);
+    exit(1);
+  }
+
   printf(
     "  [PASS] Tran slot & rollback an toan tuyet doi! Khong ro ri RAM hay slot.\n\n");
 }
@@ -216,25 +263,49 @@ test5_slot_exhaustion_and_rollback(void)
 // [TEST 6 - TUAN 6] Kiem thu tranh chap dong thoi sbrk() + thoat 8 luong cung luc
 // Xac minh as->lock, growproc_lazy va as->refcount-- khong race/leak tren CPUS=4.
 // ============================================================================
+#define SBRK_WORKERS 8
+#define SBRK_PAGES   25
+
+static int *sbrk_pages[SBRK_WORKERS][SBRK_PAGES];
+static int sbrk_go;
+
 static void *
 concurrent_sbrk_worker(void *arg)
 {
-  int id = (int)(uint64)arg;
-  char *mem = sbrk(4096);
-  if (mem == (char *)-1) {
-    printf("  [FAIL] Worker %d: sbrk(4096) that bai!\n", id);
-    exit(1);
-  }
+  int k = (int)(uint64)arg;
 
-  // Ghi va doc xac thuc de ep page fault (lazy_sbrk) va kiem tra khong de du lieu
-  mem[0] = (char)(id & 0xFF);
-  mem[4095] = (char)((id ^ 0x5A) & 0xFF);
-
-  if (mem[0] != (char)(id & 0xFF) || mem[4095] != (char)((id ^ 0x5A) & 0xFF)) {
-    printf("  [FAIL] Worker %d: Du lieu trang sbrk bi ghi de!\n", id);
-    exit(2);
+  // Cho du 8 luong roi cung goi sbrk() de tang tranh chap.
+  while (!__atomic_load_n(&sbrk_go, __ATOMIC_ACQUIRE))
+    ;
+  for (int i = 0; i < SBRK_PAGES; i++) {
+    int *mem = (int *)sbrk(4096);
+    if (mem == (int *)SBRK_ERROR) {
+      printf("  [FAIL] Worker %d: sbrk(4096) that bai!\n", k);
+      exit(1);
+    }
+    mem[0] = k * SBRK_PAGES + i;
+    mem[1023] = ~mem[0];
+    sbrk_pages[k][i] = mem;
   }
   return 0;
+}
+
+// Moi trang phai con nguyen dau cua luong da xin no. Neu hai luong nhan trung
+// dia chi, dau cua mot luong se bi ghi de.
+static void
+check_sbrk_pages(int round)
+{
+  for (int k = 0; k < SBRK_WORKERS; k++) {
+    for (int i = 0; i < SBRK_PAGES; i++) {
+      int *mem = sbrk_pages[k][i];
+      int token = k * SBRK_PAGES + i;
+      if (mem[0] != token || mem[1023] != ~token) {
+        printf("  [FAIL] Dot %d: hai luong nhan trung trang sbrk %p!\n", round,
+               mem);
+        exit(2);
+      }
+    }
+  }
 }
 
 static void
@@ -252,21 +323,23 @@ test6_concurrent_sbrk_and_exit(void)
   }
   if (pid == 0) {
     for (int r = 0; r < 10; r++) {
-      int tids[8];
-      for (int k = 0; k < 8; k++) {
-        tids[k] = thread_create(concurrent_sbrk_worker,
-                                (void *)(uint64)(r * 8 + k + 1));
+      int tids[SBRK_WORKERS];
+      __atomic_store_n(&sbrk_go, 0, __ATOMIC_RELEASE);
+      for (int k = 0; k < SBRK_WORKERS; k++) {
+        tids[k] = thread_create(concurrent_sbrk_worker, (void *)(uint64)k);
         if (tids[k] < 0) {
           printf("  [FAIL] Dot %d: thread_create that bai o luong %d!\n", r, k);
           exit(1);
         }
       }
-      for (int k = 0; k < 8; k++) {
+      __atomic_store_n(&sbrk_go, 1, __ATOMIC_RELEASE);
+      for (int k = 0; k < SBRK_WORKERS; k++) {
         if (thread_join(tids[k], 0) < 0) {
           printf("  [FAIL] Dot %d: thread_join that bai o luong %d!\n", r, k);
           exit(1);
         }
       }
+      check_sbrk_pages(r);
     }
     exit(0);
   }
