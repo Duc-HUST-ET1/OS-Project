@@ -38,8 +38,7 @@ main(int argc, char *argv[])
 {
   (void)argc;
   (void)argv;
-  printf("=== BAT DAU KIEM THU USER THREAD & MUTEX ===\n");
-  printf("Sinh vien thuc hien: Do Phuong Diep - MSSV: 20233315\n\n");
+  printf("=== BAT DAU KIEM THU USER THREAD & MUTEX ===\n\n");
 
   // TEST 1: Tạo luồng và nhận kết quả
   printf("[TEST 1] Kiem tra tao luong va nhan ket qua tra ve:\n");
