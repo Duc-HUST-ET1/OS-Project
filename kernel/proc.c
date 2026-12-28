@@ -261,6 +261,9 @@ kthread_join(int tid, uint64 retval_addr)
             release(&wait_lock);
             return -1;
           }
+          // freeproc() clears is_thread, so a stale parent link would make
+          // kwait() count this free slot as a child process forever.
+          np->parent = 0;
           freeproc(np);
           release(&np->lock);
           release(&wait_lock);
